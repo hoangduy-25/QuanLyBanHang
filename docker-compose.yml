@@ -1,0 +1,14 @@
+services:
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://localhost:44329}
+    image: quanlybanhang-client:latest
+    container_name: quanlybanhang-frontend
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    # Luu y: Backend ASP.NET Framework 4.7.2 (IIS Express) va SQL Server Express
+    # chay tren Windows Host theo Web.config (.\SQLEXPRESS;Database=QuanLyBanHang).

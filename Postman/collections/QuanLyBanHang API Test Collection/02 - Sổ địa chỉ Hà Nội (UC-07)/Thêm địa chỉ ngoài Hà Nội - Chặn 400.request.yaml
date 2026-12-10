@@ -1,0 +1,27 @@
+$kind: http-request
+name: Thêm địa chỉ ngoài Hà Nội -> Chặn 400
+url: "{{baseUrl}}/api/dia-chi"
+method: POST
+headers:
+  Authorization: Bearer {{token_kh}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenNguoiNhan": "Phạm Đức Huy",
+      "soDienThoai": "0912345671",
+      "tinhThanh": "TP. Hồ Chí Minh",
+      "quanHuyen": "Quận 1",
+      "phuongXa": "Phường Bến Nghé",
+      "diaChiCuThe": "Số 10 Lê Lợi",
+      "macDinh": false
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code la 400", function () { pm.response.to.have.status(400); });
+      pm.test("Thoi gian phan hoi duoi 2000ms", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });
+      pm.test("Cau truc JSON chuan ApiResponse", function () { const json = pm.response.json(); pm.expect(json).to.have.property("success"); });
+    language: text/javascript
+order: 4000

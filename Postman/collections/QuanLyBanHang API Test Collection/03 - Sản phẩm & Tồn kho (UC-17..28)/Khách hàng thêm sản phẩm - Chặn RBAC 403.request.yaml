@@ -1,0 +1,28 @@
+$kind: http-request
+name: Khách hàng thêm sản phẩm -> Chặn RBAC 403
+url: "{{baseUrl}}/api/san-pham"
+method: POST
+headers:
+  Authorization: Bearer {{token_kh}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "danhMucId": 1,
+      "maSanPham": "SP999",
+      "ten": "Test RBAC",
+      "giaBan": 1000000,
+      "giaNhap": 800000,
+      "soLuongBanDau": 1,
+      "nguongToiThieu": 0,
+      "hienThi": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code la 403", function () { pm.response.to.have.status(403); });
+      pm.test("Thoi gian phan hoi duoi 2000ms", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });
+      pm.test("Cau truc JSON chuan ApiResponse", function () { const json = pm.response.json(); pm.expect(json).to.have.property("success"); });
+    language: text/javascript
+order: 2000

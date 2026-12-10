@@ -1,0 +1,408 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\EntityFramework.6.5.1\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.props')" />
+  <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{D7CBEB79-0C95-4586-A840-F00C35566D38}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>QuanLyBanHang</RootNamespace>
+    <AssemblyName>QuanLyBanHang</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <MvcBuildViews>false</MvcBuildViews>
+    <UseIISExpress>true</UseIISExpress>
+    <Use64BitIISExpress />
+    <IISExpressSSLPort>44329</IISExpressSSLPort>
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http.Formatting, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.9\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Web.Http, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Core.5.2.9\lib\net45\System.Web.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http.WebHost, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.WebHost.5.2.9\lib\net45\System.Web.Http.WebHost.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Abstractions" />
+    <Reference Include="System.Web.Routing" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.EnterpriseServices" />
+    <Reference Include="Microsoft.Web.Infrastructure, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.Web.Infrastructure.2.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http">
+    </Reference>
+    <Reference Include="System.Net.Http.WebRequest">
+    </Reference>
+    <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.Helpers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Mvc, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.2.9\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Optimization">
+      <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.Razor.3.2.9\lib\net45\System.Web.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Deployment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="WebGrease">
+      <Private>True</Private>
+      <HintPath>..\packages\WebGrease.1.6.0\lib\WebGrease.dll</HintPath>
+    </Reference>
+    <Reference Include="Antlr3.Runtime">
+      <Private>True</Private>
+      <HintPath>..\packages\Antlr.3.5.0.2\lib\Antlr3.Runtime.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
+      <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App_Start\BundleConfig.cs" />
+    <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="Controllers\Api\BaoCaoController.cs" />
+    <Compile Include="Controllers\Api\BaseApiController.cs" />
+    <Compile Include="Controllers\Api\DanhGiaController.cs" />
+    <Compile Include="Controllers\Api\DanhMucController.cs" />
+    <Compile Include="Controllers\Api\DatHangController.cs" />
+    <Compile Include="Controllers\Api\DiaChiController.cs" />
+    <Compile Include="Controllers\Api\DonHangController.cs" />
+    <Compile Include="Controllers\Api\GioHangController.cs" />
+    <Compile Include="Controllers\Api\KhoController.cs" />
+    <Compile Include="Controllers\Api\MaGiamGiaController.cs" />
+    <Compile Include="Controllers\Api\PhanQuyenController.cs" />
+    <Compile Include="Controllers\Api\SanPhamController.cs" />
+    <Compile Include="Controllers\Api\TaiKhoanController.cs" />
+    <Compile Include="Controllers\Api\UploadController.cs" />
+    <Compile Include="Controllers\Api\XacThucController.cs" />
+    <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Data\Configurations\BienDongKhoConfiguration.cs" />
+    <Compile Include="Data\Configurations\ChiTietDonHangConfiguration.cs" />
+    <Compile Include="Data\Configurations\ChiTietGioHangConfiguration.cs" />
+    <Compile Include="Data\Configurations\DanhGiaConfiguration.cs" />
+    <Compile Include="Data\Configurations\DanhMucConfiguration.cs" />
+    <Compile Include="Data\Configurations\DiaChiNhanHangConfiguration.cs" />
+    <Compile Include="Data\Configurations\DonHangConfiguration.cs" />
+    <Compile Include="Data\Configurations\GioHangConfiguration.cs" />
+    <Compile Include="Data\Configurations\LichSuDonHangConfiguration.cs" />
+    <Compile Include="Data\Configurations\LichSuKhoaTaiKhoanConfiguration.cs" />
+    <Compile Include="Data\Configurations\MaGiamGiaConfiguration.cs" />
+    <Compile Include="Data\Configurations\RbacConfigurations.cs" />
+    <Compile Include="Data\Configurations\PhanHoiDanhGiaConfiguration.cs" />
+    <Compile Include="Data\Configurations\SanPhamConfiguration.cs" />
+    <Compile Include="Data\Configurations\TaiKhoanConfiguration.cs" />
+    <Compile Include="Data\Configurations\ThichDanhGiaConfiguration.cs" />
+    <Compile Include="Data\Configurations\TonKhoConfiguration.cs" />
+    <Compile Include="Data\Configurations\YeuThichSanPhamConfiguration.cs" />
+    <Compile Include="Data\QuanLyBanHangDbContext.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Infrastructure\Auth\JwtTokenHelper.cs" />
+    <Compile Include="Infrastructure\Auth\RbacPermissions.cs" />
+    <Compile Include="Infrastructure\Filters\GlobalExceptionFilterAttribute.cs" />
+    <Compile Include="Infrastructure\Filters\JwtAuthorizeAttribute.cs" />
+    <Compile Include="Infrastructure\Filters\ValidateModelAttribute.cs" />
+    <Compile Include="Infrastructure\Handlers\CorsMessageHandler.cs" />
+    <Compile Include="Models\DTOs\BaoCao\BaoCaoDtos.cs" />
+    <Compile Include="Models\DTOs\Common\CommonDtos.cs" />
+    <Compile Include="Models\DTOs\DanhGia\DanhGiaDtos.cs" />
+    <Compile Include="Models\DTOs\DanhMuc\DanhMucDtos.cs" />
+    <Compile Include="Models\DTOs\DatHang\DatHangDtos.cs" />
+    <Compile Include="Models\DTOs\DiaChi\DiaChiDtos.cs" />
+    <Compile Include="Models\DTOs\DonHang\DonHangDtos.cs" />
+    <Compile Include="Models\DTOs\GioHang\GioHangDtos.cs" />
+    <Compile Include="Models\DTOs\Kho\KhoDtos.cs" />
+    <Compile Include="Models\DTOs\MaGiamGia\MaGiamGiaDtos.cs" />
+    <Compile Include="Models\DTOs\Rbac\RbacDTOs.cs" />
+    <Compile Include="Models\DTOs\SanPham\SanPhamDtos.cs" />
+    <Compile Include="Models\DTOs\TaiKhoan\TaiKhoanDtos.cs" />
+    <Compile Include="Models\DTOs\XacThuc\XacThucDtos.cs" />
+    <Compile Include="Models\Entities\BienDongKho.cs" />
+    <Compile Include="Models\Entities\ChiTietDonHang.cs" />
+    <Compile Include="Models\Entities\ChiTietGioHang.cs" />
+    <Compile Include="Models\Entities\DanhGia.cs" />
+    <Compile Include="Models\Entities\DanhMuc.cs" />
+    <Compile Include="Models\Entities\DiaChiNhanHang.cs" />
+    <Compile Include="Models\Entities\DonHang.cs" />
+    <Compile Include="Models\Entities\GioHang.cs" />
+    <Compile Include="Models\Entities\LichSuDonHang.cs" />
+    <Compile Include="Models\Entities\LichSuKhoaTaiKhoan.cs" />
+    <Compile Include="Models\Entities\MaGiamGia.cs" />
+    <Compile Include="Models\Entities\PhanHoiDanhGia.cs" />
+    <Compile Include="Models\Entities\RbacEntities.cs" />
+    <Compile Include="Models\Entities\SanPham.cs" />
+    <Compile Include="Models\Entities\TaiKhoan.cs" />
+    <Compile Include="Models\Entities\ThichDanhGia.cs" />
+    <Compile Include="Models\Entities\TonKho.cs" />
+    <Compile Include="Models\Entities\YeuThichSanPham.cs" />
+    <Compile Include="Models\Enums\GioiTinh.cs" />
+    <Compile Include="Models\Enums\LoaiBienDongKho.cs" />
+    <Compile Include="Models\Enums\LoaiGiamGia.cs" />
+    <Compile Include="Models\Enums\PhuongThucThanhToan.cs" />
+    <Compile Include="Models\Enums\TrangThaiDonHang.cs" />
+    <Compile Include="Models\Enums\TrangThaiTaiKhoan.cs" />
+    <Compile Include="Models\Enums\VaiTro.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Repositories\Implementations\BaoCaoRepository.cs" />
+    <Compile Include="Repositories\Implementations\DanhGiaRepository.cs" />
+    <Compile Include="Repositories\Implementations\DanhMucRepository.cs" />
+    <Compile Include="Repositories\Implementations\DiaChiRepository.cs" />
+    <Compile Include="Repositories\Implementations\DonHangRepository.cs" />
+    <Compile Include="Repositories\Implementations\GenericRepository.cs" />
+    <Compile Include="Repositories\Implementations\GioHangRepository.cs" />
+    <Compile Include="Repositories\Implementations\KhoRepository.cs" />
+    <Compile Include="Repositories\Implementations\MaGiamGiaRepository.cs" />
+    <Compile Include="Repositories\Implementations\SanPhamRepository.cs" />
+    <Compile Include="Repositories\Implementations\TaiKhoanRepository.cs" />
+    <Compile Include="Repositories\Implementations\UnitOfWork.cs" />
+    <Compile Include="Repositories\Interfaces\IGenericRepository.cs" />
+    <Compile Include="Repositories\Interfaces\ISpecializedRepositories.cs" />
+    <Compile Include="Repositories\Interfaces\IUnitOfWork.cs" />
+    <Compile Include="Services\Exceptions\AppException.cs" />
+    <Compile Include="Services\Helpers\PasswordHasher.cs" />
+    <Compile Include="Services\Implementations\BaoCaoService.cs" />
+    <Compile Include="Services\Implementations\DanhGiaService.cs" />
+    <Compile Include="Services\Implementations\DanhMucService.cs" />
+    <Compile Include="Services\Implementations\DatHangService.cs" />
+    <Compile Include="Services\Implementations\DiaChiService.cs" />
+    <Compile Include="Services\Implementations\DonHangService.cs" />
+    <Compile Include="Services\Implementations\GioHangService.cs" />
+    <Compile Include="Services\Implementations\KhoService.cs" />
+    <Compile Include="Services\Implementations\MaGiamGiaService.cs" />
+    <Compile Include="Services\Implementations\RbacAuthorizationService.cs" />
+    <Compile Include="Services\Implementations\SanPhamService.cs" />
+    <Compile Include="Services\Implementations\TaiKhoanService.cs" />
+    <Compile Include="Services\Implementations\XacThucService.cs" />
+    <Compile Include="Services\Interfaces\IServices.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Content\bootstrap-grid.css" />
+    <Content Include="Content\bootstrap-grid.min.css" />
+    <Content Include="Content\bootstrap-grid.rtl.css" />
+    <Content Include="Content\bootstrap-grid.rtl.min.css" />
+    <Content Include="Content\bootstrap-reboot.css" />
+    <Content Include="Content\bootstrap-reboot.min.css" />
+    <Content Include="Content\bootstrap-reboot.rtl.css" />
+    <Content Include="Content\bootstrap-reboot.rtl.min.css" />
+    <Content Include="Content\bootstrap-utilities.css" />
+    <Content Include="Content\bootstrap-utilities.min.css" />
+    <Content Include="Content\bootstrap-utilities.rtl.css" />
+    <Content Include="Content\bootstrap-utilities.rtl.min.css" />
+    <Content Include="Content\bootstrap.css" />
+    <Content Include="Content\bootstrap.min.css" />
+    <Content Include="Content\bootstrap.rtl.css" />
+    <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Data\CapNhat_MatKhau_Mau.sql" />
+    <Content Include="Data\RBAC_Migration.sql" />
+    <Content Include="Data\SQL_QuanLyBanHang_DuLieuMau.sql" />
+    <Content Include="favicon.ico" />
+    <Content Include="Global.asax" />
+    <Content Include="Content\Site.css" />
+    <Content Include="images\avatars\avatar-admin.jpg" />
+    <Content Include="images\avatars\avatar-kh-duchuy.jpg" />
+    <Content Include="images\avatars\avatar-kh-quocbao.jpg" />
+    <Content Include="images\avatars\avatar-kh-thutrang.jpg" />
+    <Content Include="images\avatars\avatar-nv-hoangnam.jpg" />
+    <Content Include="images\avatars\avatar-nv-lananh.jpg" />
+    <Content Include="images\avatars\README.txt" />
+    <Content Include="images\categories\cat-am-thanh.png" />
+    <Content Include="images\categories\cat-dien-thoai.png" />
+    <Content Include="images\categories\cat-laptop.png" />
+    <Content Include="images\categories\cat-phu-kien.png" />
+    <Content Include="images\categories\README.txt" />
+    <Content Include="images\products\airpods-4-anc.png" />
+    <Content Include="images\products\anker-gan-65w.jpg" />
+    <Content Include="images\products\iphone-16-pro-max.jpg" />
+    <Content Include="images\products\logitech-mx-master-3s.webp" />
+    <Content Include="images\products\macbook-air-m3.jpg" />
+    <Content Include="images\products\README.txt" />
+    <Content Include="images\products\samsung-s25-ultra.jpg" />
+    <Content Include="images\products\thinkpad-x1-carbon.jpg" />
+    <Content Include="images\reviews\README.txt" />
+    <Content Include="images\reviews\review-iphone-16.jpg" />
+    <Content Include="images\reviews\review-macbook-m3.jpg" />
+    <Content Include="Scripts\bootstrap.bundle.js" />
+    <Content Include="Scripts\bootstrap.bundle.min.js" />
+    <Content Include="Scripts\bootstrap.esm.js" />
+    <Content Include="Scripts\bootstrap.esm.min.js" />
+    <Content Include="Scripts\bootstrap.js" />
+    <Content Include="Scripts\bootstrap.min.js" />
+    <None Include="Scripts\jquery-3.7.0.intellisense.js" />
+    <Content Include="Scripts\jquery-3.7.0.js" />
+    <Content Include="Scripts\jquery-3.7.0.min.js" />
+    <Content Include="Scripts\jquery-3.7.0.slim.js" />
+    <Content Include="Scripts\jquery-3.7.0.slim.min.js" />
+    <None Include="Scripts\jquery.validate-vsdoc.js" />
+    <Content Include="Scripts\jquery.validate.js" />
+    <Content Include="Scripts\jquery.validate.min.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+    <Content Include="Scripts\modernizr-2.8.3.js" />
+    <Content Include="Web.config" />
+    <Content Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Views\Web.config" />
+    <Content Include="Views\_ViewStart.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="App_Data\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Content\bootstrap.rtl.min.css.map" />
+    <Content Include="Content\bootstrap.rtl.css.map" />
+    <Content Include="Content\bootstrap.min.css.map" />
+    <Content Include="Content\bootstrap.css.map" />
+    <Content Include="Content\bootstrap-utilities.rtl.min.css.map" />
+    <Content Include="Content\bootstrap-utilities.rtl.css.map" />
+    <Content Include="Content\bootstrap-utilities.min.css.map" />
+    <Content Include="Content\bootstrap-utilities.css.map" />
+    <Content Include="Content\bootstrap-reboot.rtl.min.css.map" />
+    <Content Include="Content\bootstrap-reboot.rtl.css.map" />
+    <Content Include="Content\bootstrap-reboot.min.css.map" />
+    <Content Include="Content\bootstrap-reboot.css.map" />
+    <Content Include="Content\bootstrap-grid.rtl.min.css.map" />
+    <Content Include="Content\bootstrap-grid.rtl.css.map" />
+    <Content Include="Content\bootstrap-grid.min.css.map" />
+    <Content Include="Content\bootstrap-grid.css.map" />
+    <None Include="packages.config" />
+    <Content Include="Scripts\bootstrap.min.js.map" />
+    <Content Include="Scripts\bootstrap.js.map" />
+    <Content Include="Scripts\bootstrap.esm.min.js.map" />
+    <Content Include="Scripts\bootstrap.esm.js.map" />
+    <Content Include="Scripts\bootstrap.bundle.min.js.map" />
+    <Content Include="Scripts\bootstrap.bundle.js.map" />
+    <Content Include="Scripts\jquery-3.7.0.slim.min.map" />
+    <Content Include="Scripts\jquery-3.7.0.min.map" />
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
+    <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
+  </Target>
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>65436</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>https://localhost:44329/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target> -->
+  <Target Name="EnsureRoslynBinaries" AfterTargets="AfterBuild">
+    <ItemGroup>
+      <_RoslynToolFiles Include="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\tools\RoslynLatest\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_RoslynToolFiles)" DestinationFolder="$(OutputPath)roslyn" SkipUnchangedFiles="true" Condition="'@(_RoslynToolFiles)' != ''" />
+  </Target>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.1\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.1\build\EntityFramework.targets'))" />
+  </Target>
+  <Import Project="..\packages\EntityFramework.6.5.1\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.targets')" />
+</Project>

@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/san-pham?page=1&pageSize=10"
+method: GET
+queryParams:
+  page: "1"
+  pageSize: "10"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code la 200", function () { pm.response.to.have.status(200); });
+      pm.test("Thoi gian phan hoi duoi 2000ms", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });
+      pm.test("Cau truc JSON chuan ApiResponse", function () { const json = pm.response.json(); pm.expect(json).to.have.property("success"); });
+    language: text/javascript
+order: 1000

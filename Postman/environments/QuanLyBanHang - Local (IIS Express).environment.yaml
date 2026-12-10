@@ -1,0 +1,14 @@
+name: QuanLyBanHang - Local (IIS Express)
+values:
+  - key: baseUrl
+    value: 'https://localhost:44329'
+  - key: token_kh
+    value: ''
+  - key: token_nv
+    value: ''
+  - key: token_ql
+    value: ''
+  - key: sampleMaDon
+    value: DH001
+  - key: createdDiaChiId
+    value: ''

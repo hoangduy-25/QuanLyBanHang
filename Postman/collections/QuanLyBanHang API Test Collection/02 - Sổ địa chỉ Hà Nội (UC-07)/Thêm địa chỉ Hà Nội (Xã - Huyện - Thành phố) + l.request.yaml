@@ -1,0 +1,28 @@
+$kind: http-request
+name: Thêm địa chỉ Hà Nội (Xã - Huyện - Thành phố) + lưu createdDiaChiId
+url: "{{baseUrl}}/api/dia-chi"
+method: POST
+headers:
+  Authorization: Bearer {{token_kh}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenNguoiNhan": "Phạm Đức Huy",
+      "soDienThoai": "0912345671",
+      "tinhThanh": "Thành phố Hà Nội",
+      "quanHuyen": "Huyện Đông Anh",
+      "phuongXa": "Xã Cổ Loa",
+      "diaChiCuThe": "Thôn Chùa, Xã Cổ Loa",
+      "macDinh": false
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code la 201", function () { pm.response.to.have.status(201); });
+      pm.test("Thoi gian phan hoi duoi 2000ms", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });
+      pm.test("Cau truc JSON chuan ApiResponse", function () { const json = pm.response.json(); pm.expect(json).to.have.property("success"); });
+      if (pm.response.code === 201) { const j = pm.response.json(); pm.environment.set("createdDiaChiId", j.data.id); }
+    language: text/javascript
+order: 2000
