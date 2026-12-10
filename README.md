@@ -32,7 +32,7 @@ Kích hoạt khi `push` vào `main` (hoặc chạy tay qua `workflow_dispatch`):
 2. **`package-release-artifact` (`needs: [ci-frontend-verify, ci-backend-verify]`)**: Build SPA vào `QuanLyBanHang/ClientApp`, publish Web API Release bằng MSBuild và lưu artifact `QuanLyBanHang-Release`.
 3. **`build-and-push-docker`**: Build Docker image từ `./client/Dockerfile`, đẩy lên **GitHub Container Registry (`ghcr.io`)** bằng `GITHUB_TOKEN`, và tùy chọn đẩy lên **Docker Hub** nếu đã cấu hình Secrets.
 4. **`deploy-github-pages` *(tùy chọn)***: Chạy khi Repository Variable `ENABLE_GITHUB_PAGES=true`.
-5. **`deploy-server-ssh` *(tùy chọn)***: Tự động deploy container qua SSH khi đã cấu hình đủ Secrets (`SERVER_HOST`, `SERVER_USER`, `SERVER_SSH_KEY`).
+5. **`deploy-server-ssh` *(tùy chọn)***: Tự động deploy container qua SSH khi Repository Variable `ENABLE_SSH_DEPLOY=true` và đã cấu hình đủ Secrets (`SERVER_HOST`, `SERVER_USER`, `SERVER_SSH_KEY`).
 
 ---
 
@@ -55,6 +55,7 @@ Vào **Settings → Secrets and variables → Actions**:
 | `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` | Repository Secrets | Push thêm Docker image lên Docker Hub | Tùy chọn |
 | `SERVER_HOST`, `SERVER_USER`, `SERVER_SSH_KEY` | Repository Secrets | Tự động SSH deploy frontend container lên VPS/Server | Tùy chọn |
 | `ENABLE_GITHUB_PAGES` | Repository Variable | Đặt giá trị `true` nếu muốn publish frontend lên GitHub Pages | Tùy chọn |
+| `ENABLE_SSH_DEPLOY` | Repository Variable | Đặt giá trị `true` để bật job `deploy-server-ssh` | Tùy chọn |
 
 ---
 
