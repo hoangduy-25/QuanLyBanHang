@@ -13,7 +13,7 @@ namespace QuanLyBanHang.Services.Implementations
 {
     public class DiaChiService : IDiaChiService
     {
-        private const int MaxAddressesPerUser = 10;
+        private const int MaxAddressesPerUser = 5;
         private readonly IUnitOfWork _uow;
 
         public DiaChiService(IUnitOfWork uow)
@@ -34,6 +34,8 @@ namespace QuanLyBanHang.Services.Implementations
             var count = await _uow.DiaChis.CountByTaiKhoanAsync(taiKhoanId);
             if (count >= MaxAddressesPerUser)
                 throw new BadRequestException(string.Format("Bạn chỉ được lưu tối đa {0} địa chỉ nhận hàng.", MaxAddressesPerUser));
+
+            string tinhThanh = ValidateAndNormalizeHanoiProvince(request.TinhThanh);
 
             // Địa chỉ đầu tiên luôn tự động là mặc định
             bool setDefault = request.MacDinh || count == 0;
@@ -57,7 +59,7 @@ namespace QuanLyBanHang.Services.Implementations
                     TaiKhoanId = taiKhoanId,
                     TenNguoiNhan = request.TenNguoiNhan.Trim(),
                     SoDienThoai = PasswordHasher.NormalizePhone(request.SoDienThoai),
-                    TinhThanh = request.TinhThanh.Trim(),
+                    TinhThanh = tinhThanh,
                     QuanHuyen = request.QuanHuyen.Trim(),
                     PhuongXa = request.PhuongXa.Trim(),
                     DiaChiCuThe = request.DiaChiCuThe.Trim(),
@@ -85,6 +87,8 @@ namespace QuanLyBanHang.Services.Implementations
             if (entity == null)
                 throw new NotFoundException("Không tìm thấy địa chỉ nhận hàng.");
 
+            string tinhThanh = ValidateAndNormalizeHanoiProvince(request.TinhThanh);
+
             _uow.BeginTransaction();
             try
             {
@@ -101,7 +105,7 @@ namespace QuanLyBanHang.Services.Implementations
 
                 entity.TenNguoiNhan = request.TenNguoiNhan.Trim();
                 entity.SoDienThoai = PasswordHasher.NormalizePhone(request.SoDienThoai);
-                entity.TinhThanh = request.TinhThanh.Trim();
+                entity.TinhThanh = tinhThanh;
                 entity.QuanHuyen = request.QuanHuyen.Trim();
                 entity.PhuongXa = request.PhuongXa.Trim();
                 entity.DiaChiCuThe = request.DiaChiCuThe.Trim();
@@ -180,6 +184,20 @@ namespace QuanLyBanHang.Services.Implementations
                 _uow.RollbackTransaction();
                 throw;
             }
+        }
+
+        private static string ValidateAndNormalizeHanoiProvince(string tinhThanh)
+        {
+            var normalized = (tinhThanh ?? string.Empty).Trim();
+            if (string.Equals(normalized, "Hà Nội", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(normalized, "Thành phố Hà Nội", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(normalized, "TP. Hà Nội", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(normalized, "TP Hà Nội", StringComparison.OrdinalIgnoreCase))
+            {
+                return "Thành phố Hà Nội";
+            }
+
+            throw new BadRequestException("Cửa hàng hiện chỉ hỗ trợ giao hàng trong phạm vi Thành phố Hà Nội.");
         }
 
         private static DiaChiResponse Map(DiaChiNhanHang d)

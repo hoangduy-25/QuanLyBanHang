@@ -49,6 +49,11 @@ namespace QuanLyBanHang.Services.Implementations
                 int sau = truoc + request.SoLuongNhap;
                 tk.SoLuongTon = sau;
 
+                if (request.GiaNhap.HasValue && request.GiaNhap.Value >= 0 && tk.SanPham != null)
+                {
+                    tk.SanPham.GiaNhap = request.GiaNhap.Value;
+                }
+
                 _uow.Khos.AddBienDong(new BienDongKho
                 {
                     TonKhoId = tk.Id,

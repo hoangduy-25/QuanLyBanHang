@@ -202,6 +202,7 @@ interface AppContextType {
     name: string;
     categoryId: string;
     price: number;
+    importPrice?: number;
     description: string;
     imageUrl?: string;
     minStockThreshold: number;
@@ -214,6 +215,7 @@ interface AppContextType {
       name: string;
       categoryId: string;
       price: number;
+      importPrice?: number;
       description: string;
       imageUrl?: string;
     }
@@ -855,6 +857,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const logoutUser = useCallback(() => {
+    if (getAccessToken()) {
+      void authApi.logout();
+    }
     clearSessionState();
     void loadCatalogPublicData(undefined);
   }, [clearSessionState, loadCatalogPublicData]);
@@ -916,6 +921,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       matKhauMoi: params.newPassword,
       xacNhanMatKhauMoi: params.confirmPassword,
     });
+    if (res.ok && res.data?.accessToken) {
+      setAccessToken(res.data.accessToken, res.data.expiresAt);
+    }
     return { ok: res.ok, message: res.message };
   };
 
@@ -1187,6 +1195,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     name: string;
     categoryId: string;
     price: number;
+    importPrice?: number;
     description: string;
     imageUrl?: string;
     minStockThreshold: number;
@@ -1200,6 +1209,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       moTa: input.description.trim(),
       hinhAnh: stripBaseUrlForSave(input.imageUrl),
       giaBan: input.price,
+      giaNhap: input.importPrice ?? 0,
       soLuongBanDau: input.initialStock,
       nguongToiThieu: input.minStockThreshold,
       hienThi: input.isVisible ?? true,
@@ -1219,6 +1229,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       name: string;
       categoryId: string;
       price: number;
+      importPrice?: number;
       description: string;
       imageUrl?: string;
     }
@@ -1233,6 +1244,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       moTa: input.description.trim(),
       hinhAnh: stripBaseUrlForSave(input.imageUrl),
       giaBan: input.price,
+      giaNhap: input.importPrice,
       hienThi: existing.isVisible,
     });
     if (!res.ok) return { ok: false, message: res.message };

@@ -21,9 +21,11 @@ namespace QuanLyBanHang.Services.Interfaces
     {
         Task<int> DangKyAsync(DangKyRequest request);
         Task<DangNhapResponse> DangNhapAsync(DangNhapRequest request);
+        Task DangXuatAsync(int taiKhoanId);
+        List<string> LayDanhSachCauHoiBaoMat();
         Task<CauHoiBaoMatResponse> LayCauHoiBaoMatAsync(string emailOrPhone);
         Task QuenMatKhauAsync(QuenMatKhauRequest request);
-        Task DoiMatKhauAsync(int taiKhoanId, DoiMatKhauRequest request);
+        Task<DangNhapResponse> DoiMatKhauAsync(int taiKhoanId, DoiMatKhauRequest request);
         Task CapNhatCauHoiBaoMatAsync(int taiKhoanId, CapNhatCauHoiBaoMatRequest request);
     }
 
@@ -103,6 +105,7 @@ namespace QuanLyBanHang.Services.Interfaces
         Task<DonHangChiTietResponse> XemChiTietAsync(int nguoiDungId, string vaiTro, int donHangId);
         Task HuyAsync(int nguoiDungId, string vaiTro, int donHangId, HuyDonHangRequest request);
         Task<List<LichSuDonHangItemResponse>> TraCuuHanhTrinhAsync(int khachHangId, int donHangId);
+        Task<List<LichSuDonHangItemResponse>> TraCuuHanhTrinhTheoMaDonAsync(int khachHangId, string maDon);
         Task XacNhanAsync(int nhanVienId, int donHangId);
         Task CapNhatTrangThaiAsync(int nhanVienId, int donHangId, CapNhatTrangThaiDonHangRequest request);
     }

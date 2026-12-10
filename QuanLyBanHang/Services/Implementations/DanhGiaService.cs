@@ -167,6 +167,14 @@ namespace QuanLyBanHang.Services.Implementations
                 ? request.LyDoXoa.Trim()
                 : (isManager ? "Quản lý gỡ bỏ do vi phạm" : "Khách hàng tự xóa");
 
+            if (dg.PhanHoiDanhGias != null)
+            {
+                foreach (var ph in dg.PhanHoiDanhGias)
+                {
+                    ph.IsDeleted = true;
+                }
+            }
+
             await _uow.SaveChangesAsync();
         }
 
@@ -224,7 +232,7 @@ namespace QuanLyBanHang.Services.Implementations
 
         private static DanhGiaResponse Map(DanhGia dg, int? currentUserId)
         {
-            var ph = dg.PhanHoiDanhGias != null ? dg.PhanHoiDanhGias.FirstOrDefault() : null;
+            var ph = dg.PhanHoiDanhGias != null ? dg.PhanHoiDanhGias.FirstOrDefault(p => !p.IsDeleted) : null;
             var likes = dg.ThichDanhGias != null ? dg.ThichDanhGias.ToList() : null;
 
             return new DanhGiaResponse

@@ -61,6 +61,7 @@ namespace QuanLyBanHang.Repositories.Interfaces
         Task<ChiTietGioHang> GetChiTietAsync(int gioHangId, int sanPhamId);
         void AddChiTiet(ChiTietGioHang chiTiet);
         void RemoveChiTiet(ChiTietGioHang chiTiet);
+        Task<bool> HasSanPhamInAnyCartAsync(int sanPhamId);
         Task RemoveAllBySanPhamIdAsync(int sanPhamId);
         Task<List<YeuThichSanPham>> GetYeuThichByTaiKhoanAsync(int taiKhoanId);
         Task<YeuThichSanPham> GetYeuThichAsync(int taiKhoanId, int sanPhamId);

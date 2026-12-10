@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using System.Web.Http;
+using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Infrastructure.Filters;
 using QuanLyBanHang.Models.DTOs.MaGiamGia;
 using QuanLyBanHang.Services.Implementations;
@@ -16,6 +17,11 @@ namespace QuanLyBanHang.Controllers.Api
         public MaGiamGiaController()
         {
             _service = new MaGiamGiaService(UnitOfWork);
+        }
+
+        public MaGiamGiaController(IMaGiamGiaService service) : base(null)
+        {
+            _service = service;
         }
 
         // UC-45: GET /api/ma-giam-gia (Công khai / Khách hàng chỉ xem mã khả dụng; Quản lý xem tất cả)
@@ -45,27 +51,27 @@ namespace QuanLyBanHang.Controllers.Api
             return OkApi(res);
         }
 
-        // UC-48: POST /api/ma-giam-gia (Quản lý)
+        // UC-48: POST /api/ma-giam-gia
         [HttpPost, Route("")]
-        [JwtAuthorize(Roles = "QuanLy")]
+        [JwtAuthorize(Permission = Permissions.VouchersCreate)]
         public async Task<IHttpActionResult> Them([FromBody] TaoMaGiamGiaRequest request)
         {
             var res = await _service.ThemAsync(request);
             return CreatedApi(res, "Thêm mã giảm giá thành công.");
         }
 
-        // UC-49: PUT /api/ma-giam-gia/{id} (Quản lý)
+        // UC-49: PUT /api/ma-giam-gia/{id}
         [HttpPut, Route("{id:int}")]
-        [JwtAuthorize(Roles = "QuanLy")]
+        [JwtAuthorize(Permission = Permissions.VouchersEdit)]
         public async Task<IHttpActionResult> Sua(int id, [FromBody] SuaMaGiamGiaRequest request)
         {
             var res = await _service.SuaAsync(id, request);
             return OkApi(res, "Cập nhật mã giảm giá thành công.");
         }
 
-        // UC-50: DELETE /api/ma-giam-gia/{id} (Quản lý)
+        // UC-50: DELETE /api/ma-giam-gia/{id}
         [HttpDelete, Route("{id:int}")]
-        [JwtAuthorize(Roles = "QuanLy")]
+        [JwtAuthorize(Permission = Permissions.VouchersDelete)]
         public async Task<IHttpActionResult> Xoa(int id)
         {
             var msg = await _service.XoaAsync(id);

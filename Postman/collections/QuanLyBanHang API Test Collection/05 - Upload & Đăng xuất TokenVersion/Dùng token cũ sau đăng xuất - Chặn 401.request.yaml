@@ -1,0 +1,14 @@
+$kind: http-request
+name: Dùng token cũ sau đăng xuất -> Chặn 401
+url: "{{baseUrl}}/api/dia-chi"
+method: GET
+headers:
+  Authorization: Bearer {{token_kh}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code la 401", function () { pm.response.to.have.status(401); });
+      pm.test("Thoi gian phan hoi duoi 2000ms", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });
+      pm.test("Cau truc JSON chuan ApiResponse", function () { const json = pm.response.json(); pm.expect(json).to.have.property("success"); });
+    language: text/javascript
+order: 3000

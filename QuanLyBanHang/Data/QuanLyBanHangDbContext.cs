@@ -46,6 +46,10 @@ namespace QuanLyBanHang.Data
         public DbSet<DanhGia> DanhGias { get; set; }
         public DbSet<PhanHoiDanhGia> PhanHoiDanhGias { get; set; }
         public DbSet<ThichDanhGia> ThichDanhGias { get; set; }
+        public DbSet<Role> Roles { get; set; }
+        public DbSet<Permission> Permissions { get; set; }
+        public DbSet<RolePermission> RolePermissions { get; set; }
+        public DbSet<UserRole> UserRoles { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -72,6 +76,10 @@ namespace QuanLyBanHang.Data
             modelBuilder.Configurations.Add(new DanhGiaConfiguration());
             modelBuilder.Configurations.Add(new PhanHoiDanhGiaConfiguration());
             modelBuilder.Configurations.Add(new ThichDanhGiaConfiguration());
+            modelBuilder.Configurations.Add(new RoleConfiguration());
+            modelBuilder.Configurations.Add(new PermissionConfiguration());
+            modelBuilder.Configurations.Add(new RolePermissionConfiguration());
+            modelBuilder.Configurations.Add(new UserRoleConfiguration());
         }
 
         /// <summary>

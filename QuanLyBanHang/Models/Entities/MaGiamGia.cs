@@ -32,6 +32,7 @@ namespace QuanLyBanHang.Models.Entities
         public int SoLuotDaDung { get; set; }
         public bool HienThi { get; set; }
         public bool IsDeleted { get; set; }
+        public byte[] RowVersion { get; set; }
 
         [NotMapped]
         public LoaiGiamGia LoaiEnum

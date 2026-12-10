@@ -504,7 +504,8 @@ export const CustomerOrdersPage: React.FC = () => {
 
                 {/* Cancel Order Action */}
                 {(activeOrder.status === 'ChoXacNhan' ||
-                  activeOrder.status === 'DaXacNhan') && (
+                  activeOrder.status === 'DaXacNhan' ||
+                  activeOrder.status === 'DangChuanBi') && (
                   <button
                     type="button"
                     onClick={() => setCancellingOrder(activeOrder)}
@@ -515,13 +516,12 @@ export const CustomerOrdersPage: React.FC = () => {
                   </button>
                 )}
 
-                {(activeOrder.status === 'DangChuanBi' ||
-                  activeOrder.status === 'DangGiao') && (
+                {activeOrder.status === 'DangGiao' && (
                   <span
-                    title="Đơn hàng đã chuyển sang khâu chuẩn bị/vận chuyển nên không thể hủy trực tuyến"
+                    title="Đơn hàng đang trên đường giao nên không thể hủy trực tuyến"
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-100 text-zinc-400 text-[11px] font-medium cursor-not-allowed"
                   >
-                    Đang xử lý giao hàng
+                    Đang giao hàng
                   </span>
                 )}
               </div>

@@ -63,6 +63,7 @@ export const CatalogManagementPage: React.FC = () => {
   const [prdName, setPrdName] = useState('');
   const [prdCategoryId, setPrdCategoryId] = useState('');
   const [prdPrice, setPrdPrice] = useState('');
+  const [prdImportPrice, setPrdImportPrice] = useState('');
   const [prdInitialStock, setPrdInitialStock] = useState('10');
   const [prdMinThreshold, setPrdMinThreshold] = useState('0');
   const [prdDescription, setPrdDescription] = useState('');
@@ -146,6 +147,7 @@ export const CatalogManagementPage: React.FC = () => {
     setPrdName('');
     setPrdCategoryId(activeCategories[0]?.id || '');
     setPrdPrice('1500000');
+    setPrdImportPrice('1200000');
     setPrdInitialStock('15');
     setPrdMinThreshold('0');
     setPrdDescription('');
@@ -161,6 +163,7 @@ export const CatalogManagementPage: React.FC = () => {
     setPrdName(prd.name);
     setPrdCategoryId(prd.categoryId);
     setPrdPrice(String(prd.price));
+    setPrdImportPrice(String(prd.importPrice ?? 0));
     setPrdDescription(prd.description);
     setPrdImageUrl(
       prd.imageUrl && !prd.imageUrl.startsWith('data:image/svg+xml')
@@ -171,6 +174,9 @@ export const CatalogManagementPage: React.FC = () => {
     const detail = await loadProductDetail(prd.id);
     if (detail) {
       setPrdDescription(detail.description || '');
+      if (typeof detail.importPrice === 'number') {
+        setPrdImportPrice(String(detail.importPrice));
+      }
     }
   };
 
@@ -183,6 +189,7 @@ export const CatalogManagementPage: React.FC = () => {
     const nameTrimmed = prdName.trim();
     const descTrimmed = prdDescription.trim();
     const priceNum = Number(prdPrice);
+    const importPriceNum = prdImportPrice.trim() === '' ? 0 : Number(prdImportPrice);
     const stockNum = Number(prdInitialStock);
     const thresholdNum = Number(prdMinThreshold);
 
@@ -200,6 +207,10 @@ export const CatalogManagementPage: React.FC = () => {
     }
     if (!Number.isFinite(priceNum) || priceNum <= 0) {
       setModalError('Giá bán phải là số lớn hơn 0.');
+      return;
+    }
+    if (!Number.isFinite(importPriceNum) || importPriceNum < 0) {
+      setModalError('Giá nhập phải là số không âm.');
       return;
     }
     if (!editingProduct) {
@@ -224,6 +235,7 @@ export const CatalogManagementPage: React.FC = () => {
             name: nameTrimmed,
             categoryId: prdCategoryId,
             price: priceNum,
+            importPrice: importPriceNum,
             description: descTrimmed,
             imageUrl: prdImageUrl.trim() || undefined,
           })
@@ -232,6 +244,7 @@ export const CatalogManagementPage: React.FC = () => {
             name: nameTrimmed,
             categoryId: prdCategoryId,
             price: priceNum,
+            importPrice: importPriceNum,
             description: descTrimmed,
             imageUrl: prdImageUrl.trim() || undefined,
             initialStock: stockNum,
@@ -754,7 +767,7 @@ export const CatalogManagementPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 mb-1">
                   Danh mục *
@@ -779,6 +792,18 @@ export const CatalogManagementPage: React.FC = () => {
                   type="number"
                   value={prdPrice}
                   onChange={(e) => setPrdPrice(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl bg-[#f8f9fa] border border-zinc-200 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                  Giá nhập (VNĐ)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={prdImportPrice}
+                  onChange={(e) => setPrdImportPrice(e.target.value)}
                   className="w-full h-10 px-3 rounded-xl bg-[#f8f9fa] border border-zinc-200 text-xs"
                 />
               </div>

@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using System.Web.Http;
+using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Infrastructure.Filters;
 using QuanLyBanHang.Models.DTOs.DatHang;
 using QuanLyBanHang.Services.Implementations;
@@ -8,7 +9,7 @@ using QuanLyBanHang.Services.Interfaces;
 namespace QuanLyBanHang.Controllers.Api
 {
     [RoutePrefix("api/dat-hang")]
-    [JwtAuthorize(Roles = "KhachHang")]
+    [JwtAuthorize(Permission = Permissions.CheckoutExecute)]
     public class DatHangController : BaseApiController
     {
         private readonly IDatHangService _service;

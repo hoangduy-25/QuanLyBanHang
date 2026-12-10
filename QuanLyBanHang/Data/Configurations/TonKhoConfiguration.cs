@@ -18,6 +18,7 @@ namespace QuanLyBanHang.Data.Configurations
                     new IndexAnnotation(new IndexAttribute("UQ_TonKho_SanPham") { IsUnique = true }));
             Property(x => x.SoLuongTon).IsRequired();
             Property(x => x.NguongToiThieu).IsRequired();
+            Property(x => x.RowVersion).IsRowVersion();
 
             HasRequired(x => x.SanPham)
                 .WithMany(s => s.TonKhos)

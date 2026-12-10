@@ -190,7 +190,7 @@ export async function apiUploadImage(
 ): Promise<ApiResult<{ url: string; fileName: string }>> {
   const formData = new FormData();
   formData.append('file', file);
-  return apiRequest<{ url: string; fileName: string }>('/api/upload/hinh-anh', {
+  return apiRequest<{ url: string; fileName: string }>('/api/upload', {
     method: 'POST',
     query: { folder },
     body: formData,

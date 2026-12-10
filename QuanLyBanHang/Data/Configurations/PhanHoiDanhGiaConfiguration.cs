@@ -17,6 +17,7 @@ namespace QuanLyBanHang.Data.Configurations
                 .HasColumnAnnotation(IndexAnnotation.AnnotationName,
                     new IndexAnnotation(new IndexAttribute("UQ_PhanHoiDanhGia_DanhGia") { IsUnique = true }));
             Property(x => x.NoiDung).IsRequired().HasMaxLength(2000).IsUnicode(true);
+            Property(x => x.IsDeleted).IsRequired();
             Property(x => x.NgayTao).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
             Property(x => x.NgayCapNhat).IsOptional().HasColumnType("datetimeoffset").HasPrecision(0);
 

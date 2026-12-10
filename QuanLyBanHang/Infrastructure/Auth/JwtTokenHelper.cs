@@ -25,7 +25,16 @@ namespace QuanLyBanHang.Infrastructure.Auth
             }
         }
 
-        public static string GenerateToken(int taiKhoanId, string hoTen, string email, string vaiTro, DateTimeOffset expiresAt, string passwordStamp = null)
+        public static string GenerateToken(
+            int taiKhoanId,
+            string hoTen,
+            string email,
+            string vaiTro,
+            DateTimeOffset expiresAt,
+            string passwordStamp = null,
+            int tokenVersion = 1,
+            IEnumerable<string> roles = null,
+            IEnumerable<string> permissions = null)
         {
             var header = new Dictionary<string, object>
             {
@@ -33,15 +42,37 @@ namespace QuanLyBanHang.Infrastructure.Auth
                 { "typ", "JWT" }
             };
 
+            var roleList = new List<string>();
+            if (roles != null)
+            {
+                foreach (var r in roles)
+                {
+                    if (!string.IsNullOrWhiteSpace(r)) roleList.Add(r.Trim());
+                }
+            }
+            if (roleList.Count == 0 && !string.IsNullOrWhiteSpace(vaiTro))
+                roleList.Add(vaiTro.Trim());
+
+            var permissionList = new List<string>();
+            if (permissions != null)
+            {
+                foreach (var p in permissions)
+                {
+                    if (!string.IsNullOrWhiteSpace(p)) permissionList.Add(p.Trim());
+                }
+            }
+
             var payload = new Dictionary<string, object>
             {
                 { "sub", taiKhoanId.ToString() },
                 { "name", hoTen ?? string.Empty },
                 { "email", email ?? string.Empty },
-                { "role", vaiTro ?? string.Empty },
+                { "role", roleList.Count == 1 ? (object)roleList[0] : roleList },
+                { "permission", permissionList },
                 { "exp", expiresAt.ToUnixTimeSeconds() },
                 { "iat", DateTimeOffset.UtcNow.ToUnixTimeSeconds() },
-                { "pst", passwordStamp ?? string.Empty }
+                { "pst", passwordStamp ?? string.Empty },
+                { "tv", tokenVersion.ToString() }
             };
 
             var headerPart = Base64UrlEncode(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(header)));
@@ -94,9 +125,41 @@ namespace QuanLyBanHang.Infrastructure.Auth
                     new Claim(ClaimTypes.NameIdentifier, Convert.ToString(payload["sub"])),
                     new Claim(ClaimTypes.Name, payload.ContainsKey("name") ? Convert.ToString(payload["name"]) : string.Empty),
                     new Claim(ClaimTypes.Email, payload.ContainsKey("email") ? Convert.ToString(payload["email"]) : string.Empty),
-                    new Claim(ClaimTypes.Role, payload.ContainsKey("role") ? Convert.ToString(payload["role"]) : string.Empty),
-                    new Claim("pst", payload.ContainsKey("pst") ? Convert.ToString(payload["pst"]) : string.Empty)
+                    new Claim("pst", payload.ContainsKey("pst") ? Convert.ToString(payload["pst"]) : string.Empty),
+                    new Claim("tv", payload.ContainsKey("tv") ? Convert.ToString(payload["tv"]) : string.Empty)
                 };
+
+                if (payload.ContainsKey("role") && payload["role"] != null)
+                {
+                    var roleArr = payload["role"] as Newtonsoft.Json.Linq.JArray;
+                    if (roleArr != null)
+                    {
+                        foreach (var r in roleArr)
+                            claims.Add(new Claim(ClaimTypes.Role, r.ToString()));
+                    }
+                    else
+                    {
+                        var rStr = Convert.ToString(payload["role"]);
+                        if (!string.IsNullOrWhiteSpace(rStr))
+                            claims.Add(new Claim(ClaimTypes.Role, rStr));
+                    }
+                }
+
+                if (payload.ContainsKey("permission") && payload["permission"] != null)
+                {
+                    var permArr = payload["permission"] as Newtonsoft.Json.Linq.JArray;
+                    if (permArr != null)
+                    {
+                        foreach (var p in permArr)
+                            claims.Add(new Claim("permission", p.ToString()));
+                    }
+                    else
+                    {
+                        var pStr = Convert.ToString(payload["permission"]);
+                        if (!string.IsNullOrWhiteSpace(pStr))
+                            claims.Add(new Claim("permission", pStr));
+                    }
+                }
 
                 var identity = new ClaimsIdentity(claims, "Bearer");
                 return new ClaimsPrincipal(identity);

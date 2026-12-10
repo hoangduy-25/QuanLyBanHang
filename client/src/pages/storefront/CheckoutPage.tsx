@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import {
+  DEFAULT_DELIVERY_PROVINCE,
   VN_LOCATIONS,
   getDistrictsByProvince,
   getWardsByDistrict,
@@ -68,9 +69,10 @@ export const CheckoutPage: React.FC = () => {
   const [showAddAddress, setShowAddAddress] = useState(false);
   const [recipientName, setRecipientName] = useState(currentUser?.fullName || '');
   const [phone, setPhone] = useState(currentUser?.phone || '');
-  const [province, setProvince] = useState('Hà Nội');
+  const [province, setProvince] = useState(DEFAULT_DELIVERY_PROVINCE);
   const [district, setDistrict] = useState('Quận Hoàn Kiếm');
   const [ward, setWard] = useState('Phường Tràng Tiền');
+  const [customWard, setCustomWard] = useState('');
   const [detailAddress, setDetailAddress] = useState('');
   const [addressError, setAddressError] = useState<string | null>(null);
 
@@ -89,12 +91,14 @@ export const CheckoutPage: React.FC = () => {
     const firstDist = districts[0]?.name || '';
     setDistrict(firstDist);
     setWard(districts[0]?.wards[0] || '');
+    setCustomWard('');
   };
 
   const handleDistrictChange = (nextDistrict: string) => {
     setDistrict(nextDistrict);
     const wards = getWardsByDistrict(province, nextDistrict);
     setWard(wards[0] || '');
+    setCustomWard('');
   };
 
   // Checkout Error, Price-Change (UC-37 2b), Online Payment Retry (UC-37 6a) & Success State
@@ -168,8 +172,6 @@ export const CheckoutPage: React.FC = () => {
 
   const discountAmount = appliedDiscountAmount;
   const totalAmount = Math.max(0, subtotal - discountAmount);
-  const isCodDisabled = subtotal > 20000000; // UC-36 1a
-
   const selectedAddressObj = userAddresses.find((a) => a.id === selectedAddressId);
 
   // Success View after Atomic Checkout (UC-37 f)
@@ -298,12 +300,21 @@ export const CheckoutPage: React.FC = () => {
   const handleSaveNewAddress = async (e: React.FormEvent) => {
     e.preventDefault();
     setAddressError(null);
+    if (userAddresses.length >= 5) {
+      setAddressError('Bạn chỉ được lưu tối đa 5 địa chỉ nhận hàng.');
+      return;
+    }
+    const finalWard = (ward === '__CUSTOM__' ? customWard : ward).trim();
+    if (!finalWard) {
+      setAddressError('Vui lòng chọn hoặc nhập Phường / Xã / Thị trấn.');
+      return;
+    }
     const res = await addShippingAddress({
       recipientName,
       phone,
       province,
       district,
-      ward,
+      ward: finalWard,
       detailAddress,
       isDefault: userAddresses.length === 0,
     });
@@ -314,10 +325,10 @@ export const CheckoutPage: React.FC = () => {
     setSelectedAddressId(res.address.id);
     setShowAddAddress(false);
     setDetailAddress('');
+    setCustomWard('');
   };
 
-  const effectivePaymentMethod: PaymentMethod =
-    isCodDisabled && paymentMethod === 'KhiNhanHang' ? 'ChuyenKhoan' : paymentMethod;
+  const effectivePaymentMethod: PaymentMethod = paymentMethod;
 
   const executePlaceOrder = async (overrideMethod?: PaymentMethod) => {
     if (isPlacingOrder) return;
@@ -424,8 +435,9 @@ export const CheckoutPage: React.FC = () => {
               </div>
               <button
                 type="button"
+                disabled={userAddresses.length >= 5}
                 onClick={() => setShowAddAddress((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Thêm địa chỉ mới</span>
@@ -457,6 +469,29 @@ export const CheckoutPage: React.FC = () => {
                     className="h-9 px-3 rounded-lg bg-white border border-zinc-200/80 focus:outline-none focus:border-zinc-400"
                   />
                   <select
+                    value={ward}
+                    onChange={(e) => setWard(e.target.value)}
+                    className="h-9 px-3 rounded-lg bg-white border border-zinc-200/80 focus:outline-none focus:border-zinc-400"
+                  >
+                    {availableWards.map((w) => (
+                      <option key={w} value={w}>
+                        {w}
+                      </option>
+                    ))}
+                    <option value="__CUSTOM__">Khác (nhập Xã/Phường)...</option>
+                  </select>
+                  <select
+                    value={district}
+                    onChange={(e) => handleDistrictChange(e.target.value)}
+                    className="h-9 px-3 rounded-lg bg-white border border-zinc-200/80 focus:outline-none focus:border-zinc-400"
+                  >
+                    {availableDistricts.map((d) => (
+                      <option key={d.name} value={d.name}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select
                     value={province}
                     onChange={(e) => handleProvinceChange(e.target.value)}
                     className="h-9 px-3 rounded-lg bg-white border border-zinc-200/80 focus:outline-none focus:border-zinc-400"
@@ -467,41 +502,28 @@ export const CheckoutPage: React.FC = () => {
                       </option>
                     ))}
                   </select>
-                  <select
-                    value={district}
-                    onChange={(e) => handleDistrictChange(e.target.value)}
-                    className="h-9 px-3 rounded-lg bg-white border border-zinc-200/80 focus:outline-none focus:border-zinc-400"
-                  >
-                    {availableDistricts.map((d) => (
-                      <option key={d.name} value={d.name}>
-                        {d.name}
-                        {!d.inDeliveryZone ? ' (Ngoài vùng giao)' : ''}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={ward}
-                    onChange={(e) => setWard(e.target.value)}
-                    className="h-9 px-3 rounded-lg bg-white border border-zinc-200/80 focus:outline-none focus:border-zinc-400"
-                  >
-                    {availableWards.map((w) => (
-                      <option key={w} value={w}>
-                        {w}
-                      </option>
-                    ))}
-                  </select>
+                  {ward === '__CUSTOM__' && (
+                    <input
+                      type="text"
+                      maxLength={100}
+                      placeholder="Nhập Phường / Xã / Thị trấn *"
+                      value={customWard}
+                      onChange={(e) => setCustomWard(e.target.value)}
+                      className="h-9 px-3 rounded-lg bg-white border border-zinc-200/80 focus:outline-none focus:border-zinc-400 sm:col-span-2"
+                    />
+                  )}
                   <input
                     type="text"
                     maxLength={300}
-                    placeholder="Số nhà, tên đường *"
+                    placeholder="Số nhà, ngõ / thôn / xóm, tên đường *"
                     value={detailAddress}
                     onChange={(e) => setDetailAddress(e.target.value)}
-                    className="h-9 px-3 rounded-lg bg-white border border-zinc-200/80 focus:outline-none focus:border-zinc-400"
+                    className="h-9 px-3 rounded-lg bg-white border border-zinc-200/80 focus:outline-none focus:border-zinc-400 sm:col-span-2"
                   />
                 </div>
                 {!isAddressInDeliveryZone(province, district) && (
                   <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/70 px-3 py-1.5 rounded-lg">
-                    Lưu ý: Khu vực này hiện nằm ngoài vùng giao hàng hỗ trợ của HCShop.
+                    Lưu ý: Cửa hàng chỉ hỗ trợ giao hàng trong phạm vi Thành phố Hà Nội.
                   </p>
                 )}
                 {addressError && (
@@ -570,7 +592,7 @@ export const CheckoutPage: React.FC = () => {
                         )}
                       </div>
                       <p className="text-zinc-500">
-                        {addr.detailAddress}, {addr.ward}, {addr.district}, {addr.province}
+                        {addr.detailAddress}, {addr.ward} - {addr.district} - {addr.province}
                       </p>
                       {!isAddressInDeliveryZone(addr.province, addr.district) && (
                         <p className="text-[11px] text-rose-500 font-medium pt-0.5">
@@ -686,13 +708,11 @@ export const CheckoutPage: React.FC = () => {
             <div className="space-y-2.5 text-xs">
               {/* Option 1: COD */}
               <div
-                onClick={() => !isCodDisabled && setPaymentMethod('KhiNhanHang')}
-                className={`p-3.5 rounded-xl border flex items-center justify-between transition-colors ${
-                  isCodDisabled
-                    ? 'border-zinc-200/50 bg-zinc-50 opacity-60 cursor-not-allowed'
-                    : paymentMethod === 'KhiNhanHang'
-                    ? 'border-zinc-900 bg-zinc-50/60 cursor-pointer'
-                    : 'border-zinc-200/70 hover:border-zinc-300 cursor-pointer'
+                onClick={() => setPaymentMethod('KhiNhanHang')}
+                className={`p-3.5 rounded-xl border flex items-center justify-between transition-colors cursor-pointer ${
+                  paymentMethod === 'KhiNhanHang'
+                    ? 'border-zinc-900 bg-zinc-50/60'
+                    : 'border-zinc-200/70 hover:border-zinc-300'
                 }`}
               >
                 <div>
@@ -700,19 +720,17 @@ export const CheckoutPage: React.FC = () => {
                     Thanh toán khi nhận hàng (COD)
                   </p>
                   <p className="text-zinc-500 mt-0.5">
-                    {isCodDisabled
-                      ? 'Không áp dụng cho đơn hàng trên 20.000.000đ'
-                      : 'Thanh toán tiền mặt trực tiếp khi nhận hàng'}
+                    Thanh toán tiền mặt trực tiếp khi nhận hàng
                   </p>
                 </div>
                 <div
                   className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                    paymentMethod === 'KhiNhanHang' && !isCodDisabled
+                    paymentMethod === 'KhiNhanHang'
                       ? 'border-zinc-900 bg-zinc-900 text-white'
                       : 'border-zinc-300'
                   }`}
                 >
-                  {paymentMethod === 'KhiNhanHang' && !isCodDisabled && (
+                  {paymentMethod === 'KhiNhanHang' && (
                     <Check className="w-2.5 h-2.5" />
                   )}
                 </div>
@@ -1035,18 +1053,16 @@ export const CheckoutPage: React.FC = () => {
                   >
                     Thử thanh toán lại
                   </button>
-                  {!isCodDisabled && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPaymentMethod('KhiNhanHang');
-                        executePlaceOrder('KhiNhanHang');
-                      }}
-                      className="w-full h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold"
-                    >
-                      Chuyển sang Thanh toán khi nhận hàng (COD)
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaymentMethod('KhiNhanHang');
+                      executePlaceOrder('KhiNhanHang');
+                    }}
+                    className="w-full h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold"
+                  >
+                    Chuyển sang Thanh toán khi nhận hàng (COD)
+                  </button>
                   <button
                     type="button"
                     onClick={() => setPaymentGatewayState('IDLE')}

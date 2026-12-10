@@ -64,6 +64,18 @@ export const authApi = {
       skipAuthRedirect: true,
     }),
 
+  logout: () =>
+    apiRequest<null>('/api/xac-thuc/dang-xuat', {
+      method: 'POST',
+      skipAuthRedirect: true,
+    }),
+
+  getPresetSecurityQuestions: () =>
+    apiRequest<string[]>('/api/xac-thuc/danh-sach-cau-hoi', {
+      method: 'GET',
+      skipAuthRedirect: true,
+    }),
+
   getSecurityQuestion: (taiKhoan: string) =>
     apiRequest<CauHoiBaoMatResponseDto>('/api/xac-thuc/cau-hoi-bao-mat', {
       method: 'GET',
@@ -79,7 +91,7 @@ export const authApi = {
     }),
 
   changePassword: (payload: DoiMatKhauRequestDto) =>
-    apiRequest<null>('/api/xac-thuc/doi-mat-khau', {
+    apiRequest<DangNhapResponseDto | null>('/api/xac-thuc/doi-mat-khau', {
       method: 'POST',
       body: payload,
     }),
@@ -372,6 +384,12 @@ export const orderApi = {
     apiRequest<LichSuDonHangItemResponseDto[]>(`/api/don-hang/${id}/hanh-trinh`, {
       method: 'GET',
     }),
+
+  trackByCode: (maDon: string) =>
+    apiRequest<LichSuDonHangItemResponseDto[]>(
+      `/api/don-hang/tra-cuu/${encodeURIComponent(maDon.trim())}/hanh-trinh`,
+      { method: 'GET' }
+    ),
 
   confirm: (id: number) =>
     apiRequest<null>(`/api/don-hang/${id}/xac-nhan`, {

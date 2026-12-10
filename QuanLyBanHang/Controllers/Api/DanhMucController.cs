@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using System.Web.Http;
+using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Infrastructure.Filters;
 using QuanLyBanHang.Models.DTOs.DanhMuc;
 using QuanLyBanHang.Services.Implementations;
@@ -36,36 +37,36 @@ namespace QuanLyBanHang.Controllers.Api
             return OkApi(res);
         }
 
-        // UC-13: POST /api/danh-muc (Quản lý)
+        // UC-13: POST /api/danh-muc
         [HttpPost, Route("")]
-        [JwtAuthorize(Roles = "QuanLy")]
+        [JwtAuthorize(Permission = Permissions.CategoriesManage)]
         public async Task<IHttpActionResult> Them([FromBody] TaoSuaDanhMucRequest request)
         {
             var res = await _service.ThemAsync(request);
             return CreatedApi(res, "Thêm danh mục thành công.");
         }
 
-        // UC-14: PUT /api/danh-muc/{id} (Quản lý)
+        // UC-14: PUT /api/danh-muc/{id}
         [HttpPut, Route("{id:int}")]
-        [JwtAuthorize(Roles = "QuanLy")]
+        [JwtAuthorize(Permission = Permissions.CategoriesManage)]
         public async Task<IHttpActionResult> Sua(int id, [FromBody] TaoSuaDanhMucRequest request)
         {
             var res = await _service.SuaAsync(id, request);
             return OkApi(res, "Cập nhật danh mục thành công.");
         }
 
-        // UC-15: DELETE /api/danh-muc/{id} (Quản lý)
+        // UC-15: DELETE /api/danh-muc/{id}
         [HttpDelete, Route("{id:int}")]
-        [JwtAuthorize(Roles = "QuanLy")]
+        [JwtAuthorize(Permission = Permissions.CategoriesManage)]
         public async Task<IHttpActionResult> Xoa(int id)
         {
             await _service.XoaAsync(id);
             return OkApi<object>(null, "Xóa danh mục thành công.");
         }
 
-        // UC-16: PATCH /api/danh-muc/{id}/an-hien (Quản lý)
+        // UC-16: PATCH /api/danh-muc/{id}/an-hien
         [HttpPatch, Route("{id:int}/an-hien")]
-        [JwtAuthorize(Roles = "QuanLy")]
+        [JwtAuthorize(Permission = Permissions.CategoriesManage)]
         public async Task<IHttpActionResult> AnHien(int id, [FromBody] AnHienDanhMucRequest request)
         {
             var res = await _service.AnHienAsync(id, request);

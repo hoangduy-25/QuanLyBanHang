@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/xac-thuc/dang-nhap"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "taiKhoan": "khongtontai.test@gmail.com",
+      "matKhau": "SaiMatKhau99"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code la 401", function () { pm.response.to.have.status(401); });
+      pm.test("Thoi gian phan hoi duoi 5000ms", function () { pm.expect(pm.response.responseTime).to.be.below(5000); });
+      pm.test("Cau truc JSON chuan ApiResponse", function () { const json = pm.response.json(); pm.expect(json).to.have.property("success"); });
+    language: text/javascript
+order: 5000

@@ -22,6 +22,11 @@ namespace QuanLyBanHang.Controllers.Api
             UnitOfWork = new UnitOfWork(new QuanLyBanHangDbContext());
         }
 
+        protected BaseApiController(IUnitOfWork unitOfWork)
+        {
+            UnitOfWork = unitOfWork;
+        }
+
         protected int? CurrentUserId
         {
             get
@@ -55,7 +60,12 @@ namespace QuanLyBanHang.Controllers.Api
 
         protected bool IsManager
         {
-            get { return CurrentUserRole == VaiTro.QuanLy.ToString(); }
+            get
+            {
+                var principal = RequestContext != null ? RequestContext.Principal as ClaimsPrincipal : null;
+                return CurrentUserRole == VaiTro.QuanLy.ToString()
+                    || (principal != null && principal.IsInRole(VaiTro.QuanLy.ToString()));
+            }
         }
 
         protected IHttpActionResult OkApi<T>(T data, string message = "Thành công")

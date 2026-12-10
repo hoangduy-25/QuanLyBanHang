@@ -1,0 +1,15 @@
+# Use this workspace to collaborate
+workspace:
+  id: 3b5004d5-5bcb-4349-85fa-935a7d28c3fb
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/QuanLyBanHang API Test Collection: 28da6491-3bd2-4749-97f7-9e4c7522f5b6
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

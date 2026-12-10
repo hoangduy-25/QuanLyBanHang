@@ -113,6 +113,7 @@ namespace QuanLyBanHang.Services.Implementations
 
             tk.TrangThai = TrangThaiTaiKhoan.BiKhoa.ToString();
             tk.LyDoKhoa = request.LyDo.Trim();
+            tk.TokenVersion += 1;
 
             _uow.TaiKhoans.AddLichSuKhoa(new LichSuKhoaTaiKhoan
             {

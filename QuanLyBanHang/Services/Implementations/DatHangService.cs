@@ -13,7 +13,6 @@ namespace QuanLyBanHang.Services.Implementations
 {
     public class DatHangService : IDatHangService
     {
-        private const decimal MaxCodOrderValue = 20000000m;
         private readonly IUnitOfWork _uow;
         private readonly IGioHangService _gioHangService;
 
@@ -38,7 +37,7 @@ namespace QuanLyBanHang.Services.Implementations
                 TenNguoiNhan = dc.TenNguoiNhan,
                 SoDienThoai = dc.SoDienThoai,
                 DiaChiGiaoHang = string.Format("{0}, {1}, {2}, {3}", dc.DiaChiCuThe, dc.PhuongXa, dc.QuanHuyen, dc.TinhThanh),
-                HoTroGiaoHang = true
+                HoTroGiaoHang = IsHanoiAddress(dc.TinhThanh)
             };
         }
 
@@ -65,30 +64,22 @@ namespace QuanLyBanHang.Services.Implementations
         }
 
         // UC-36: Chọn phương thức thanh toán
-        public async Task<ChonPhuongThucThanhToanResponse> ChonPhuongThucThanhToanAsync(int taiKhoanId, ChonPhuongThucThanhToanRequest request)
+        public Task<ChonPhuongThucThanhToanResponse> ChonPhuongThucThanhToanAsync(int taiKhoanId, ChonPhuongThucThanhToanRequest request)
         {
             if (request == null || string.IsNullOrWhiteSpace(request.PhuongThucThanhToan))
                 throw new BadRequestException("Vui lòng chọn phương thức thanh toán.");
-            var gioHang = await _gioHangService.XemGioHangAsync(taiKhoanId);
-
-            // UC-36 1a: Thanh toán khi nhận hàng giới hạn giá trị đơn tối đa
-            if (request.PhuongThucThanhToan == PhuongThucThanhToan.KhiNhanHang.ToString()
-                && gioHang.TongTienTamTinh > MaxCodOrderValue)
-            {
-                throw new BadRequestException(string.Format("Thanh toán khi nhận hàng chỉ áp dụng cho đơn từ {0:N0} đ trở xuống. Vui lòng chọn Chuyển khoản hoặc Ví điện tử.", MaxCodOrderValue));
-            }
 
             string huongDan = "Thanh toán tiền mặt trực tiếp cho nhân viên giao hàng khi nhận đơn.";
             if (request.PhuongThucThanhToan == PhuongThucThanhToan.ChuyenKhoan.ToString())
-                huongDan = "Chuyển khoản ngân hàng theo mã đơn hàng hiển thị sau khi xác nhận đặt hàng.";
+                huongDan = "Chuyển khoản ngân hàng theo mã đơn hàng hiển thị sau khi xác nhận đặt hàng (mô phỏng).";
             else if (request.PhuongThucThanhToan == PhuongThucThanhToan.ViDienTu.ToString())
-                huongDan = "Quét mã QR ví điện tử ngay sau khi xác nhận đặt hàng.";
+                huongDan = "Quét mã QR ví điện tử ngay sau khi xác nhận đặt hàng (mô phỏng).";
 
-            return new ChonPhuongThucThanhToanResponse
+            return Task.FromResult(new ChonPhuongThucThanhToanResponse
             {
                 PhuongThucThanhToan = request.PhuongThucThanhToan,
                 HuongDanThanhToan = huongDan
-            };
+            });
         }
 
         // UC-40: Xem trước tóm tắt đơn hàng
@@ -115,7 +106,7 @@ namespace QuanLyBanHang.Services.Implementations
                         TenNguoiNhan = macDinh.TenNguoiNhan,
                         SoDienThoai = macDinh.SoDienThoai,
                         DiaChiGiaoHang = string.Format("{0}, {1}, {2}, {3}", macDinh.DiaChiCuThe, macDinh.PhuongXa, macDinh.QuanHuyen, macDinh.TinhThanh),
-                        HoTroGiaoHang = true
+                        HoTroGiaoHang = IsHanoiAddress(macDinh.TinhThanh)
                     };
                 }
             }
@@ -151,6 +142,8 @@ namespace QuanLyBanHang.Services.Implementations
             var diaChi = await _uow.DiaChis.GetByIdAndOwnerAsync(request.DiaChiId, taiKhoanId);
             if (diaChi == null)
                 throw new NotFoundException("Vui lòng chọn địa chỉ nhận hàng hợp lệ.");
+            if (!IsHanoiAddress(diaChi.TinhThanh))
+                throw new BadRequestException("Địa chỉ nhận hàng nằm ngoài khu vực giao hàng. Cửa hàng hiện chỉ giao hàng trong Thành phố Hà Nội.");
 
             var gh = await _uow.GioHangs.GetByTaiKhoanIdWithDetailsAsync(taiKhoanId);
             if (gh == null || gh.ChiTietGioHangs == null || !gh.ChiTietGioHangs.Any())
@@ -187,9 +180,6 @@ namespace QuanLyBanHang.Services.Implementations
                     tonKho.SoLuongTon = truoc - ct.SoLuong;
                     stockUpdates.Add(Tuple.Create(tonKho, ct.SoLuong, truoc));
                 }
-
-                if (request.PhuongThucThanhToan == PhuongThucThanhToan.KhiNhanHang.ToString() && tamTinh > MaxCodOrderValue)
-                    throw new BadRequestException(string.Format("Đơn hàng vượt hạn mức thanh toán khi nhận hàng ({0:N0} đ).", MaxCodOrderValue));
 
                 MaGiamGia voucher = null;
                 decimal tienGiam = 0;
@@ -305,6 +295,15 @@ namespace QuanLyBanHang.Services.Implementations
             }
 
             return giam > tamTinh ? tamTinh : giam;
+        }
+
+        private static bool IsHanoiAddress(string tinhThanh)
+        {
+            var normalized = (tinhThanh ?? string.Empty).Trim();
+            return string.Equals(normalized, "Thành phố Hà Nội", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(normalized, "Hà Nội", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(normalized, "TP. Hà Nội", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(normalized, "TP Hà Nội", StringComparison.OrdinalIgnoreCase);
         }
     }
 }

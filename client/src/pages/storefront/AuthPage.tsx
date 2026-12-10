@@ -556,7 +556,7 @@ export const AuthPage: React.FC = () => {
 
                 {recoveryLockedOut && (
                   <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-                    Chức năng đặt lại mật khẩu tạm thời bị khóa 15 phút do nhập sai quá 5 lần. Vui lòng thử lại sau.
+                    Chức năng đặt lại mật khẩu tạm thời bị khóa 5 phút do nhập sai quá 5 lần. Vui lòng thử lại sau.
                   </div>
                 )}
 

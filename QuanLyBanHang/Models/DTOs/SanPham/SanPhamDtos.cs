@@ -24,6 +24,7 @@ namespace QuanLyBanHang.Models.DTOs.SanPham
         public string Ten { get; set; }
         public string HinhAnh { get; set; }
         public decimal GiaBan { get; set; }
+        public decimal GiaNhap { get; set; }
         public int SoLuongTon { get; set; }
         public bool ConHang { get { return SoLuongTon > 0; } }
         public bool HienThi { get; set; }
@@ -62,6 +63,9 @@ namespace QuanLyBanHang.Models.DTOs.SanPham
         [Range(0.01, 999999999999.99, ErrorMessage = "Giá bán phải lớn hơn 0.")]
         public decimal GiaBan { get; set; }
 
+        [Range(0, 999999999999.99, ErrorMessage = "Giá nhập không được âm.")]
+        public decimal GiaNhap { get; set; }
+
         [Range(0, int.MaxValue, ErrorMessage = "Số lượng ban đầu không được âm.")]
         public int SoLuongBanDau { get; set; }
 
@@ -93,6 +97,9 @@ namespace QuanLyBanHang.Models.DTOs.SanPham
 
         [Range(0.01, 999999999999.99, ErrorMessage = "Giá bán phải lớn hơn 0.")]
         public decimal GiaBan { get; set; }
+
+        [Range(0, 999999999999.99, ErrorMessage = "Giá nhập không được âm.")]
+        public decimal? GiaNhap { get; set; }
 
         public bool HienThi { get; set; } = true;
     }

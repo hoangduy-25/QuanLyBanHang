@@ -95,7 +95,7 @@ export function mapHttpStatusToFeedback(
         title: 'Tạm khóa do quá nhiều lần thử',
         message:
           serverMessage ||
-          'Bạn đã thử quá số lần cho phép. Vui lòng chờ 15 phút rồi thử lại.',
+          'Bạn đã thử quá số lần cho phép. Vui lòng chờ 5 phút rồi thử lại.',
         actionLabel: 'Quay về trang chủ',
         actionType: 'HOME',
       };

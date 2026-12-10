@@ -193,6 +193,7 @@ export interface SanPhamListItemResponseDto {
   ten: string;
   hinhAnh?: string | null;
   giaBan: number;
+  giaNhap?: number;
   soLuongTon: number;
   conHang: boolean;
   hienThi: boolean;
@@ -213,6 +214,7 @@ export interface TaoSanPhamRequestDto {
   moTa: string;
   hinhAnh?: string | null;
   giaBan: number;
+  giaNhap?: number;
   soLuongBanDau: number;
   nguongToiThieu: number;
   hienThi: boolean;
@@ -225,6 +227,7 @@ export interface SuaSanPhamRequestDto {
   moTa: string;
   hinhAnh?: string | null;
   giaBan: number;
+  giaNhap?: number;
   hienThi: boolean;
 }
 

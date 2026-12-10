@@ -18,11 +18,17 @@ namespace QuanLyBanHang.Controllers.Api
             _service = new XacThucService(UnitOfWork);
         }
 
+        public XacThucController(IXacThucService service) : base(null)
+        {
+            _service = service;
+        }
+
         // UC-01: POST /api/xac-thuc/dang-ky (Công khai)
         [HttpPost, Route("dang-ky")]
         public async Task<IHttpActionResult> DangKy([FromBody] DangKyRequest request)
         {
             var id = await _service.DangKyAsync(request);
+            await new RbacAuthorizationService().TryAssignDefaultRoleAsync(id, "KhachHang");
             return CreatedApi(new { taiKhoanId = id }, "Đăng ký tài khoản thành công.");
         }
 
@@ -31,9 +37,30 @@ namespace QuanLyBanHang.Controllers.Api
         public async Task<IHttpActionResult> DangNhap([FromBody] DangNhapRequest request)
         {
             var res = await _service.DangNhapAsync(request);
+            var access = new RbacAuthorizationService().GetUserAccess(res.TaiKhoanId, res.VaiTro);
+            res.Roles = access.Roles;
+            res.Permissions = access.Permissions;
             res.AccessToken = JwtTokenHelper.GenerateToken(
-                res.TaiKhoanId, res.HoTen, res.Email, res.VaiTro, res.ExpiresAt, res.PasswordStamp);
+                res.TaiKhoanId, res.HoTen, res.Email, res.VaiTro, res.ExpiresAt,
+                res.PasswordStamp, res.TokenVersion, res.Roles, res.Permissions);
             return OkApi(res, "Đăng nhập thành công.");
+        }
+
+        // POST /api/xac-thuc/dang-xuat (Mọi vai trò đã đăng nhập có auth.logout)
+        [HttpPost, Route("dang-xuat")]
+        [JwtAuthorize(Permission = Permissions.AuthLogout)]
+        public async Task<IHttpActionResult> DangXuat()
+        {
+            await _service.DangXuatAsync(CurrentUserId.Value);
+            return OkApi<object>(null, "Đăng xuất thành công.");
+        }
+
+        // UC-01 & UC-05: GET /api/xac-thuc/danh-sach-cau-hoi (Công khai)
+        [HttpGet, Route("danh-sach-cau-hoi")]
+        public IHttpActionResult DanhSachCauHoi()
+        {
+            var list = _service.LayDanhSachCauHoiBaoMat();
+            return OkApi(list);
         }
 
         // UC-03: GET /api/xac-thuc/cau-hoi-bao-mat?taiKhoan=... (Công khai)
@@ -52,18 +79,24 @@ namespace QuanLyBanHang.Controllers.Api
             return OkApi<object>(null, "Đặt lại mật khẩu thành công.");
         }
 
-        // UC-04: POST /api/xac-thuc/doi-mat-khau (Khách hàng, Nhân viên, Quản lý)
+        // UC-04: POST /api/xac-thuc/doi-mat-khau
         [HttpPost, Route("doi-mat-khau")]
-        [JwtAuthorize(Roles = "KhachHang,NhanVien,QuanLy")]
+        [JwtAuthorize(Permission = Permissions.AuthPasswordChange)]
         public async Task<IHttpActionResult> DoiMatKhau([FromBody] DoiMatKhauRequest request)
         {
-            await _service.DoiMatKhauAsync(CurrentUserId.Value, request);
-            return OkApi<object>(null, "Đổi mật khẩu thành công.");
+            var res = await _service.DoiMatKhauAsync(CurrentUserId.Value, request);
+            var access = new RbacAuthorizationService().GetUserAccess(res.TaiKhoanId, res.VaiTro);
+            res.Roles = access.Roles;
+            res.Permissions = access.Permissions;
+            res.AccessToken = JwtTokenHelper.GenerateToken(
+                res.TaiKhoanId, res.HoTen, res.Email, res.VaiTro, res.ExpiresAt,
+                res.PasswordStamp, res.TokenVersion, res.Roles, res.Permissions);
+            return OkApi(res, "Đổi mật khẩu thành công.");
         }
 
-        // UC-05: PUT /api/xac-thuc/cap-nhat-cau-hoi-bao-mat (Khách hàng, Nhân viên, Quản lý)
+        // UC-05: PUT /api/xac-thuc/cap-nhat-cau-hoi-bao-mat
         [HttpPut, Route("cap-nhat-cau-hoi-bao-mat")]
-        [JwtAuthorize(Roles = "KhachHang,NhanVien,QuanLy")]
+        [JwtAuthorize(Permission = Permissions.AuthSecurityQuestionUpdate)]
         public async Task<IHttpActionResult> CapNhatCauHoiBaoMat([FromBody] CapNhatCauHoiBaoMatRequest request)
         {
             await _service.CapNhatCauHoiBaoMatAsync(CurrentUserId.Value, request);

@@ -39,8 +39,8 @@ namespace QuanLyBanHang.Repositories.Implementations
             if (query.CoPhanHoi.HasValue)
             {
                 q = query.CoPhanHoi.Value
-                    ? q.Where(dg => dg.PhanHoiDanhGias.Any())
-                    : q.Where(dg => !dg.PhanHoiDanhGias.Any());
+                    ? q.Where(dg => dg.PhanHoiDanhGias.Any(p => !p.IsDeleted))
+                    : q.Where(dg => !dg.PhanHoiDanhGias.Any(p => !p.IsDeleted));
             }
 
             if (query.TuNgay.HasValue)
@@ -110,7 +110,7 @@ namespace QuanLyBanHang.Repositories.Implementations
 
         public Task<PhanHoiDanhGia> GetPhanHoiByDanhGiaIdAsync(int danhGiaId)
         {
-            return Context.PhanHoiDanhGias.FirstOrDefaultAsync(p => p.DanhGiaId == danhGiaId);
+            return Context.PhanHoiDanhGias.FirstOrDefaultAsync(p => p.DanhGiaId == danhGiaId && !p.IsDeleted);
         }
 
         public void AddPhanHoi(PhanHoiDanhGia phanHoi)

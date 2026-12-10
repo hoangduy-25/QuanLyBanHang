@@ -1,0 +1,998 @@
+{
+  "info": {
+    "name": "QuanLyBanHang API Test Collection",
+    "_postman_id": "a7f3c8e2-2026-4b11-9c01-hcshop000001",
+    "description": "Bộ kiểm thử API cho hệ thống Quản lý Bán hàng (đồng bộ theo Tài liệu hướng dẫn kiểm thử API & đặc tả API v4).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Xác thực & Phân phiên (UC-01..UC-05)",
+      "item": [
+        {
+          "name": "Đăng nhập Khách hàng (lưu token_kh)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 5000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });",
+                  "if (pm.response.code === 200) { const j = pm.response.json(); pm.environment.set(\"token_kh\", j.data.accessToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/xac-thuc/dang-nhap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "xac-thuc",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"taiKhoan\": \"duchuy.pham@gmail.com\",\n  \"matKhau\": \"User@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập Nhân viên (lưu token_nv)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 5000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });",
+                  "if (pm.response.code === 200) { const j = pm.response.json(); pm.environment.set(\"token_nv\", j.data.accessToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/xac-thuc/dang-nhap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "xac-thuc",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"taiKhoan\": \"lananh.nv@techshop.vn\",\n  \"matKhau\": \"Admin@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập Quản lý (lưu token_ql)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 5000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });",
+                  "if (pm.response.code === 200) { const j = pm.response.json(); pm.environment.set(\"token_ql\", j.data.accessToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/xac-thuc/dang-nhap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "xac-thuc",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"taiKhoan\": \"admin@techshop.vn\",\n  \"matKhau\": \"Admin@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Lấy danh sách câu hỏi bảo mật demo (Công khai)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });",
+                  "pm.test(\"Co danh sach cau hoi\", function(){ pm.expect(pm.response.json().data.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/xac-thuc/danh-sach-cau-hoi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "xac-thuc",
+                "danh-sach-cau-hoi"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập sai thông tin (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 5000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/xac-thuc/dang-nhap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "xac-thuc",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"taiKhoan\": \"khongtontai.test@gmail.com\",\n  \"matKhau\": \"SaiMatKhau99\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Sổ địa chỉ Hà Nội (UC-07)",
+      "item": [
+        {
+          "name": "Xem sổ địa chỉ (Khách hàng)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_kh}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dia-chi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dia-chi"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Thêm địa chỉ Hà Nội (Xã - Huyện - Thành phố) + lưu createdDiaChiId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });",
+                  "if (pm.response.code === 201) { const j = pm.response.json(); pm.environment.set(\"createdDiaChiId\", j.data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_kh}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dia-chi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dia-chi"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenNguoiNhan\": \"Phạm Đức Huy\",\n  \"soDienThoai\": \"0912345671\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Huyện Đông Anh\",\n  \"phuongXa\": \"Xã Cổ Loa\",\n  \"diaChiCuThe\": \"Thôn Chùa, Xã Cổ Loa\",\n  \"macDinh\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Xóa địa chỉ vừa tạo để giữ sạch dữ liệu test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_kh}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dia-chi/{{createdDiaChiId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dia-chi",
+                "{{createdDiaChiId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Thêm địa chỉ ngoài Hà Nội -> Chặn 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_kh}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dia-chi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dia-chi"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenNguoiNhan\": \"Phạm Đức Huy\",\n  \"soDienThoai\": \"0912345671\",\n  \"tinhThanh\": \"TP. Hồ Chí Minh\",\n  \"quanHuyen\": \"Quận 1\",\n  \"phuongXa\": \"Phường Bến Nghé\",\n  \"diaChiCuThe\": \"Số 10 Lê Lợi\",\n  \"macDinh\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Sản phẩm & Tồn kho (UC-17..28)",
+      "item": [
+        {
+          "name": "Xem danh sách sản phẩm (Công khai)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/san-pham?page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "san-pham"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Khách hàng thêm sản phẩm -> Chặn RBAC 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_kh}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/san-pham",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "san-pham"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"danhMucId\": 1,\n  \"maSanPham\": \"SP999\",\n  \"ten\": \"Test RBAC\",\n  \"giaBan\": 1000000,\n  \"giaNhap\": 800000,\n  \"soLuongBanDau\": 1,\n  \"nguongToiThieu\": 0,\n  \"hienThi\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Xem báo cáo sản phẩm tồn lâu theo GiaNhap (Quản lý)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ql}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bao-cao/san-pham-ton-lau?soNgayKhongBan=30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bao-cao",
+                "san-pham-ton-lau"
+              ],
+              "query": [
+                {
+                  "key": "soNgayKhongBan",
+                  "value": "30"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Khách hàng xem báo cáo -> Chặn RBAC 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_kh}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bao-cao/tong-quan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bao-cao",
+                "tong-quan"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Đặt hàng, COD không hạn mức & Hủy đơn (UC-34..44)",
+      "item": [
+        {
+          "name": "Chọn phương thức thanh toán COD (Không giới hạn hạn mức)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_kh}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dat-hang/chon-phuong-thuc-thanh-toan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dat-hang",
+                "chon-phuong-thuc-thanh-toan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phuongThucThanhToan\": \"KhiNhanHang\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tra cứu hành trình đơn hàng theo mã đơn (UC-42)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_kh}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/don-hang/tra-cuu/{{sampleMaDon}}/hanh-trinh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "don-hang",
+                "tra-cuu",
+                "{{sampleMaDon}}",
+                "hanh-trinh"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Không gắn token gọi API đơn hàng -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/don-hang",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "don-hang"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Upload & Đăng xuất TokenVersion",
+      "item": [
+        {
+          "name": "Upload ảnh chuẩn route /api/upload (chưa đính kèm file -> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Route /api/upload ton tai (tra 400 khi thieu file)\", function(){ pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_kh}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/upload?folder=products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "upload"
+              ],
+              "query": [
+                {
+                  "key": "folder",
+                  "value": "products"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng xuất thu hồi JWT (TokenVersion += 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_kh}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/xac-thuc/dang-xuat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "xac-thuc",
+                "dang-xuat"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Dùng token cũ sau đăng xuất -> Chặn 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_kh}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dia-chi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dia-chi"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Phân quyền RBAC (Permissions)",
+      "item": [
+        {
+          "name": "Xem quyền của Quản lý đang đăng nhập",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });",
+                  "pm.test(\"Co quyen rbac.manage\", function(){ pm.expect(pm.response.json().data.permissions).to.include(\"rbac.manage\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ql}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/phan-quyen/toi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "phan-quyen",
+                "toi"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Xem quyền của Nhân viên đang đăng nhập",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });",
+                  "pm.test(\"Co quyen orders.confirm\", function(){ pm.expect(pm.response.json().data.permissions).to.include(\"orders.confirm\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_nv}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/phan-quyen/toi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "phan-quyen",
+                "toi"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Nhân viên truy cập quản trị RBAC -> Chặn 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_nv}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/phan-quyen/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "phan-quyen",
+                "roles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Quản lý xem danh sách Roles & Permissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ql}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/phan-quyen/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "phan-quyen",
+                "roles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Quản lý xem toàn bộ danh mục Permissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code la 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Thoi gian phan hoi duoi 2000ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Cau truc JSON chuan ApiResponse\", function () { const json = pm.response.json(); pm.expect(json).to.have.property(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ql}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/phan-quyen/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "phan-quyen",
+                "permissions"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

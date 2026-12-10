@@ -18,6 +18,8 @@ namespace QuanLyBanHang.Models.Entities
             VaiTro = Enums.VaiTro.KhachHang.ToString();
             TrangThai = TrangThaiTaiKhoan.HoatDong.ToString();
             SoLanDangNhapSai = 0;
+            SoLanSaiBaoMat = 0;
+            TokenVersion = 1;
             NgayTao = DateTimeOffset.Now;
 
             DiaChiNhanHangs = new HashSet<DiaChiNhanHang>();
@@ -31,6 +33,7 @@ namespace QuanLyBanHang.Models.Entities
             DanhGias = new HashSet<DanhGia>();
             PhanHoiDanhGias = new HashSet<PhanHoiDanhGia>();
             ThichDanhGias = new HashSet<ThichDanhGia>();
+            UserRoles = new HashSet<UserRole>();
         }
 
         public int Id { get; set; }
@@ -48,6 +51,9 @@ namespace QuanLyBanHang.Models.Entities
         public string LyDoKhoa { get; set; }
         public int SoLanDangNhapSai { get; set; }
         public DateTimeOffset? KhoaTamDen { get; set; }
+        public int SoLanSaiBaoMat { get; set; }
+        public DateTimeOffset? KhoaBaoMatDen { get; set; }
+        public int TokenVersion { get; set; }
         public DateTimeOffset NgayTao { get; set; }
 
         [NotMapped]
@@ -83,5 +89,6 @@ namespace QuanLyBanHang.Models.Entities
         public virtual ICollection<DanhGia> DanhGias { get; set; }
         public virtual ICollection<PhanHoiDanhGia> PhanHoiDanhGias { get; set; }
         public virtual ICollection<ThichDanhGia> ThichDanhGias { get; set; }
+        public virtual ICollection<UserRole> UserRoles { get; set; }
     }
 }

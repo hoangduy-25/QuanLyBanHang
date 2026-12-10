@@ -24,6 +24,7 @@ namespace QuanLyBanHang.Data.Configurations
             Property(x => x.SoLuotDaDung).IsRequired();
             Property(x => x.HienThi).IsRequired();
             Property(x => x.IsDeleted).IsRequired();
+            Property(x => x.RowVersion).IsRowVersion();
         }
     }
 }

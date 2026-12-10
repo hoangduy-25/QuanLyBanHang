@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace QuanLyBanHang.Models.DTOs.XacThuc
@@ -52,12 +53,16 @@ namespace QuanLyBanHang.Models.DTOs.XacThuc
     {
         [Newtonsoft.Json.JsonIgnore]
         public string PasswordStamp { get; set; }
+        [Newtonsoft.Json.JsonIgnore]
+        public int TokenVersion { get; set; }
         public string AccessToken { get; set; }
         public DateTimeOffset ExpiresAt { get; set; }
         public int TaiKhoanId { get; set; }
         public string HoTen { get; set; }
         public string Email { get; set; }
         public string VaiTro { get; set; }
+        public List<string> Roles { get; set; }
+        public List<string> Permissions { get; set; }
         public string RedirectUrl { get; set; }
     }
 

@@ -38,6 +38,11 @@ namespace QuanLyBanHang.Repositories.Implementations
             Context.ChiTietGioHangs.Remove(chiTiet);
         }
 
+        public Task<bool> HasSanPhamInAnyCartAsync(int sanPhamId)
+        {
+            return Context.ChiTietGioHangs.AnyAsync(ct => ct.SanPhamId == sanPhamId);
+        }
+
         public async Task RemoveAllBySanPhamIdAsync(int sanPhamId)
         {
             var cartItems = await Context.ChiTietGioHangs.Where(ct => ct.SanPhamId == sanPhamId).ToListAsync();

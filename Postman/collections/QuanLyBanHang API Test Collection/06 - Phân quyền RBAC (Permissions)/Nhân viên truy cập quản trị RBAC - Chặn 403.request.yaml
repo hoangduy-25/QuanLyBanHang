@@ -1,0 +1,14 @@
+$kind: http-request
+name: Nhân viên truy cập quản trị RBAC -> Chặn 403
+url: "{{baseUrl}}/api/phan-quyen/roles"
+method: GET
+headers:
+  Authorization: Bearer {{token_nv}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code la 403", function () { pm.response.to.have.status(403); });
+      pm.test("Thoi gian phan hoi duoi 2000ms", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });
+      pm.test("Cau truc JSON chuan ApiResponse", function () { const json = pm.response.json(); pm.expect(json).to.have.property("success"); });
+    language: text/javascript
+order: 3000

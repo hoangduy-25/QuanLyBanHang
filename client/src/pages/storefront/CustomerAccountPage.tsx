@@ -18,10 +18,12 @@ import { useApp } from '../../context/AppContext';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { ImageUploadField } from '../../components/common/ImageUploadField';
 import {
+  DEFAULT_DELIVERY_PROVINCE,
   VN_LOCATIONS,
   getDistrictsByProvince,
   getWardsByDistrict,
   isAddressInDeliveryZone,
+  normalizeProvinceName,
 } from '../../data/vnLocations';
 import { Gender, ShippingAddress } from '../../types/domain';
 import { ROLE_LABELS } from '../../utils/formatters';
@@ -86,9 +88,10 @@ export const CustomerAccountPage: React.FC = () => {
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [addrRecipient, setAddrRecipient] = useState('');
   const [addrPhone, setAddrPhone] = useState('');
-  const [addrProvince, setAddrProvince] = useState('Hà Nội');
+  const [addrProvince, setAddrProvince] = useState(DEFAULT_DELIVERY_PROVINCE);
   const [addrDistrict, setAddrDistrict] = useState('Quận Hoàn Kiếm');
   const [addrWard, setAddrWard] = useState('Phường Tràng Tiền');
+  const [addrCustomWard, setAddrCustomWard] = useState('');
   const [addrDetail, setAddrDetail] = useState('');
   const [addrIsDefault, setAddrIsDefault] = useState(false);
   const [addressError, setAddressError] = useState<string | null>(null);
@@ -102,12 +105,14 @@ export const CustomerAccountPage: React.FC = () => {
     const firstDist = districts[0]?.name || '';
     setAddrDistrict(firstDist);
     setAddrWard(districts[0]?.wards[0] || '');
+    setAddrCustomWard('');
   };
 
   const handleAddrDistrictChange = (nextDistrict: string) => {
     setAddrDistrict(nextDistrict);
     const wards = getWardsByDistrict(addrProvince, nextDistrict);
     setAddrWard(wards[0] || '');
+    setAddrCustomWard('');
   };
 
   useEffect(() => {
@@ -147,12 +152,17 @@ export const CustomerAccountPage: React.FC = () => {
   const userAddresses = addresses.filter((a) => a.userId === currentUser.id);
 
   const openAddAddressModal = () => {
+    if (userAddresses.length >= 5) {
+      setFeedback({ ok: false, text: 'Bạn chỉ được lưu tối đa 5 địa chỉ nhận hàng.' });
+      return;
+    }
     setEditingAddress(null);
     setAddrRecipient(currentUser.fullName);
     setAddrPhone(currentUser.phone);
-    setAddrProvince('Hà Nội');
+    setAddrProvince(DEFAULT_DELIVERY_PROVINCE);
     setAddrDistrict('Quận Hoàn Kiếm');
     setAddrWard('Phường Tràng Tiền');
+    setAddrCustomWard('');
     setAddrDetail('');
     setAddrIsDefault(userAddresses.length === 0);
     setAddressError(null);
@@ -163,9 +173,17 @@ export const CustomerAccountPage: React.FC = () => {
     setEditingAddress(addr);
     setAddrRecipient(addr.recipientName);
     setAddrPhone(addr.phone);
-    setAddrProvince(addr.province);
+    const normProv = normalizeProvinceName(addr.province) || DEFAULT_DELIVERY_PROVINCE;
+    const knownWards = getWardsByDistrict(normProv, addr.district);
+    setAddrProvince(normProv);
     setAddrDistrict(addr.district);
-    setAddrWard(addr.ward);
+    if (knownWards.includes(addr.ward)) {
+      setAddrWard(addr.ward);
+      setAddrCustomWard('');
+    } else {
+      setAddrWard('__CUSTOM__');
+      setAddrCustomWard(addr.ward);
+    }
     setAddrDetail(addr.detailAddress);
     setAddrIsDefault(addr.isDefault);
     setAddressError(null);
@@ -176,6 +194,8 @@ export const CustomerAccountPage: React.FC = () => {
     e.preventDefault();
     if (isSubmittingAddress) return;
 
+    const finalWard = (addrWard === '__CUSTOM__' ? addrCustomWard : addrWard).trim();
+
     if (!addrRecipient.trim()) {
       setAddressError('Vui lòng nhập họ tên người nhận.');
       return;
@@ -184,8 +204,12 @@ export const CustomerAccountPage: React.FC = () => {
       setAddressError('Vui lòng nhập số điện thoại người nhận.');
       return;
     }
+    if (!finalWard) {
+      setAddressError('Vui lòng chọn hoặc nhập Phường / Xã / Thị trấn.');
+      return;
+    }
     if (!addrDetail.trim()) {
-      setAddressError('Vui lòng nhập số nhà, tên đường cụ thể.');
+      setAddressError('Vui lòng nhập số nhà, tên đường / thôn / xóm cụ thể.');
       return;
     }
 
@@ -197,7 +221,7 @@ export const CustomerAccountPage: React.FC = () => {
         phone: addrPhone,
         province: addrProvince,
         district: addrDistrict,
-        ward: addrWard,
+        ward: finalWard,
         detailAddress: addrDetail,
         isDefault: addrIsDefault,
       };
@@ -562,14 +586,15 @@ export const CustomerAccountPage: React.FC = () => {
                     Sổ địa chỉ nhận hàng
                   </h2>
                   <p className="text-[13px] text-zinc-500 mt-0.5">
-                    Lưu tối đa 10 địa chỉ. Địa chỉ mặc định được áp dụng tự động khi thanh toán.
+                    Lưu tối đa 5 địa chỉ (giao hàng trong Thành phố Hà Nội). Địa chỉ mặc định được áp dụng tự động khi thanh toán.
                   </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={openAddAddressModal}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-zinc-900 text-white text-[13px] font-semibold hover:bg-zinc-800 transition-colors"
+                  disabled={userAddresses.length >= 5}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-zinc-900 text-white text-[13px] font-semibold hover:bg-zinc-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Plus className="w-4 h-4" />
                   Thêm địa chỉ mới
@@ -616,7 +641,7 @@ export const CustomerAccountPage: React.FC = () => {
                           )}
                         </div>
                         <p className="text-[13px] text-zinc-600">
-                          {addr.detailAddress}, {addr.ward}, {addr.district}, {addr.province}
+                          {addr.detailAddress}, {addr.ward} - {addr.district} - {addr.province}
                         </p>
                       </div>
 
@@ -865,6 +890,39 @@ export const CustomerAccountPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
+                  Phường / Xã / Thị trấn *
+                </label>
+                <select
+                  value={addrWard}
+                  onChange={(e) => setAddrWard(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl bg-[#f8f9fa] border border-zinc-200 text-[13px]"
+                >
+                  {availableWards.map((w) => (
+                    <option key={w} value={w}>
+                      {w}
+                    </option>
+                  ))}
+                  <option value="__CUSTOM__">Khác (nhập tên Xã/Phường)...</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
+                  Quận / Huyện / Thị xã *
+                </label>
+                <select
+                  value={addrDistrict}
+                  onChange={(e) => handleAddrDistrictChange(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl bg-[#f8f9fa] border border-zinc-200 text-[13px]"
+                >
+                  {availableDistricts.map((d) => (
+                    <option key={d.name} value={d.name}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
                   Tỉnh / Thành phố *
                 </label>
                 <select
@@ -879,56 +937,39 @@ export const CustomerAccountPage: React.FC = () => {
                   ))}
                 </select>
               </div>
-              <div>
-                <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
-                  Quận / Huyện *
-                </label>
-                <select
-                  value={addrDistrict}
-                  onChange={(e) => handleAddrDistrictChange(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl bg-[#f8f9fa] border border-zinc-200 text-[13px]"
-                >
-                  {availableDistricts.map((d) => (
-                    <option key={d.name} value={d.name}>
-                      {d.name}
-                      {!d.inDeliveryZone ? ' (Ngoài vùng giao)' : ''}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
-                  Phường / Xã *
-                </label>
-                <select
-                  value={addrWard}
-                  onChange={(e) => setAddrWard(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl bg-[#f8f9fa] border border-zinc-200 text-[13px]"
-                >
-                  {availableWards.map((w) => (
-                    <option key={w} value={w}>
-                      {w}
-                    </option>
-                  ))}
-                </select>
-              </div>
             </div>
+
+            {addrWard === '__CUSTOM__' && (
+              <div>
+                <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
+                  Tên Phường / Xã / Thị trấn cụ thể *
+                </label>
+                <input
+                  type="text"
+                  maxLength={100}
+                  value={addrCustomWard}
+                  onChange={(e) => setAddrCustomWard(e.target.value)}
+                  placeholder="VD: Xã Xuân Canh hoặc Phường Trung Văn"
+                  className="w-full h-10 px-3 rounded-xl bg-[#f8f9fa] border border-zinc-200 text-[13px]"
+                />
+              </div>
+            )}
 
             {!isAddressInDeliveryZone(addrProvince, addrDistrict) && (
               <p className="text-[12px] text-amber-700 bg-amber-50 border border-amber-200/70 px-3 py-2 rounded-xl">
-                Lưu ý: Khu vực này hiện nằm ngoài vùng giao hàng hỗ trợ của HCShop.
+                Lưu ý: Cửa hàng hiện chỉ hỗ trợ giao hàng trong phạm vi Thành phố Hà Nội.
               </p>
             )}
 
             <div>
               <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
-                Số nhà, tên đường cụ thể *
+                Số nhà, ngõ / thôn / xóm, tên đường cụ thể *
               </label>
               <input
                 type="text"
                 value={addrDetail}
                 onChange={(e) => setAddrDetail(e.target.value)}
-                placeholder="VD: Số 55 Giải Phóng"
+                placeholder="VD: Số 15 Ngõ 68 Cầu Giấy hoặc Thôn Đông..."
                 className="w-full h-10 px-3 rounded-xl bg-[#f8f9fa] border border-zinc-200 text-[13px]"
               />
             </div>

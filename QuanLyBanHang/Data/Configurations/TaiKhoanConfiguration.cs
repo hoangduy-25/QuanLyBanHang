@@ -31,6 +31,9 @@ namespace QuanLyBanHang.Data.Configurations
             Property(x => x.LyDoKhoa).IsOptional().HasMaxLength(500).IsUnicode(true);
             Property(x => x.SoLanDangNhapSai).IsRequired();
             Property(x => x.KhoaTamDen).IsOptional().HasColumnType("datetimeoffset").HasPrecision(0);
+            Property(x => x.SoLanSaiBaoMat).IsRequired();
+            Property(x => x.KhoaBaoMatDen).IsOptional().HasColumnType("datetimeoffset").HasPrecision(0);
+            Property(x => x.TokenVersion).IsRequired();
             Property(x => x.NgayTao).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
         }
     }

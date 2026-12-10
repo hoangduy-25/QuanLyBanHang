@@ -129,7 +129,7 @@ namespace QuanLyBanHang.Repositories.Implementations
                     tk.SanPham.MaSanPham,
                     TenSanPham = tk.SanPham.Ten,
                     tk.SoLuongTon,
-                    tk.SanPham.GiaBan,
+                    tk.SanPham.GiaNhap,
                     tk.SanPham.NgayTao,
                     NgayBanGanNhat = _context.ChiTietDonHangs
                         .Where(ct => ct.SanPhamId == tk.SanPhamId && ct.DonHang.TrangThai != daHuy)
@@ -152,7 +152,7 @@ namespace QuanLyBanHang.Repositories.Implementations
                         SoLuongTon = x.SoLuongTon,
                         NgayBanGanNhat = x.NgayBanGanNhat,
                         SoNgayTon = soNgay,
-                        GiaTriTon = x.SoLuongTon * x.GiaBan
+                        GiaTriTon = x.SoLuongTon * x.GiaNhap
                     };
                 })
                 .Where(x => x.SoNgayTon >= query.SoNgayKhongBan)

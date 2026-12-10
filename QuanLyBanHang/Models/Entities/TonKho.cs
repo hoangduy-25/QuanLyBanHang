@@ -20,6 +20,7 @@ namespace QuanLyBanHang.Models.Entities
         public int SanPhamId { get; set; }
         public int SoLuongTon { get; set; }
         public int NguongToiThieu { get; set; }
+        public byte[] RowVersion { get; set; }
 
         public virtual SanPham SanPham { get; set; }
         public virtual ICollection<BienDongKho> BienDongKhos { get; set; }

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Web;
 using System.Web.Http;
+using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Infrastructure.Filters;
 using QuanLyBanHang.Services.Exceptions;
 
@@ -14,7 +15,7 @@ namespace QuanLyBanHang.Controllers.Api
     /// Kiểm tra định dạng (.jpg, .jpeg, .png, .webp) và dung lượng tối đa 5MB (UC-06, 13, 20, 53).
     /// </summary>
     [RoutePrefix("api/upload")]
-    [JwtAuthorize(Roles = "KhachHang,NhanVien,QuanLy")]
+    [JwtAuthorize(Permission = Permissions.UploadImage)]
     public class UploadController : BaseApiController
     {
         private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
@@ -31,7 +32,7 @@ namespace QuanLyBanHang.Controllers.Api
         };
         private const int MaxFileSizeBytes = 5 * 1024 * 1024; // 5 MB
 
-        [HttpPost, Route("hinh-anh")]
+        [HttpPost, Route(""), Route("hinh-anh")]
         public IHttpActionResult UploadImage([FromUri] string folder = "products")
         {
             string targetFolder;

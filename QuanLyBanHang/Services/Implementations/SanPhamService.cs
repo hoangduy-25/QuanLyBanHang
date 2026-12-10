@@ -88,6 +88,7 @@ namespace QuanLyBanHang.Services.Implementations
                     MoTa = string.IsNullOrWhiteSpace(request.MoTa) ? string.Empty : request.MoTa.Trim(),
                     HinhAnh = string.IsNullOrWhiteSpace(request.HinhAnh) ? null : request.HinhAnh.Trim(),
                     GiaBan = request.GiaBan,
+                    GiaNhap = request.GiaNhap >= 0 ? request.GiaNhap : 0,
                     HienThi = request.HienThi,
                     IsDeleted = false,
                     NgayTao = DateTimeOffset.Now
@@ -115,6 +116,7 @@ namespace QuanLyBanHang.Services.Implementations
                         SoLuongThayDoi = request.SoLuongBanDau,
                         SoLuongTruoc = 0,
                         SoLuongSau = request.SoLuongBanDau,
+                        GiaNhap = request.GiaNhap > 0 ? (decimal?)request.GiaNhap : null,
                         LyDo = "Khởi tạo tồn kho ban đầu khi thêm sản phẩm",
                         ThoiDiem = DateTimeOffset.Now
                     });
@@ -168,6 +170,8 @@ namespace QuanLyBanHang.Services.Implementations
             sp.MoTa = string.IsNullOrWhiteSpace(request.MoTa) ? string.Empty : request.MoTa.Trim();
             sp.HinhAnh = string.IsNullOrWhiteSpace(request.HinhAnh) ? null : request.HinhAnh.Trim();
             sp.GiaBan = request.GiaBan;
+            if (request.GiaNhap.HasValue && request.GiaNhap.Value >= 0)
+                sp.GiaNhap = request.GiaNhap.Value;
             sp.HienThi = request.HienThi;
 
             await _uow.SaveChangesAsync();
@@ -184,6 +188,10 @@ namespace QuanLyBanHang.Services.Implementations
             // Luồng 4a: Đã có trong đơn hàng -> từ chối xóa, đề nghị Ẩn
             if (await _uow.SanPhams.HasDonHangAsync(id))
                 throw new ConflictException("Sản phẩm đã phát sinh trong đơn hàng nên không thể xóa. Vui lòng chọn Ẩn sản phẩm để bảo toàn lịch sử đơn hàng.");
+
+            // Luồng 4b: Đang có khách hàng chọn trong giỏ hàng -> chặn xóa, đề nghị Ẩn
+            if (await _uow.GioHangs.HasSanPhamInAnyCartAsync(id))
+                throw new ConflictException("Sản phẩm đang nằm trong giỏ hàng của khách hàng nên không thể xóa. Vui lòng chọn Ẩn sản phẩm.");
 
             _uow.BeginTransaction();
             try
@@ -233,6 +241,7 @@ namespace QuanLyBanHang.Services.Implementations
                 Ten = sp.Ten,
                 HinhAnh = sp.HinhAnh,
                 GiaBan = sp.GiaBan,
+                GiaNhap = sp.GiaNhap,
                 SoLuongTon = tonKho != null ? tonKho.SoLuongTon : 0,
                 HienThi = sp.HienThi,
                 DiemTrungBinh = avgRating,
@@ -254,6 +263,7 @@ namespace QuanLyBanHang.Services.Implementations
                 Ten = baseItem.Ten,
                 HinhAnh = baseItem.HinhAnh,
                 GiaBan = baseItem.GiaBan,
+                GiaNhap = baseItem.GiaNhap,
                 SoLuongTon = baseItem.SoLuongTon,
                 HienThi = baseItem.HienThi,
                 DiemTrungBinh = baseItem.DiemTrungBinh,

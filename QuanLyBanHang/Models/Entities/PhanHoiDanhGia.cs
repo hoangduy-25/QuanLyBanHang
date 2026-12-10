@@ -10,6 +10,7 @@ namespace QuanLyBanHang.Models.Entities
     {
         public PhanHoiDanhGia()
         {
+            IsDeleted = false;
             NgayTao = DateTimeOffset.Now;
         }
 
@@ -17,6 +18,7 @@ namespace QuanLyBanHang.Models.Entities
         public int DanhGiaId { get; set; }
         public int TaiKhoanId { get; set; }
         public string NoiDung { get; set; }
+        public bool IsDeleted { get; set; }
         public DateTimeOffset NgayTao { get; set; }
         public DateTimeOffset? NgayCapNhat { get; set; }
 

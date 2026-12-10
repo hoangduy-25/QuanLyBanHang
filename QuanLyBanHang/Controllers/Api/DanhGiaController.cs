@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using System.Web.Http;
+using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Infrastructure.Filters;
 using QuanLyBanHang.Models.DTOs.DanhGia;
 using QuanLyBanHang.Services.Implementations;
@@ -36,45 +37,45 @@ namespace QuanLyBanHang.Controllers.Api
             return OkApi(res);
         }
 
-        // UC-53: POST /api/danh-gia (Khách hàng)
+        // UC-53: POST /api/danh-gia
         [HttpPost, Route("")]
-        [JwtAuthorize(Roles = "KhachHang")]
+        [JwtAuthorize(Permission = Permissions.ReviewsCreate)]
         public async Task<IHttpActionResult> Tao([FromBody] TaoDanhGiaRequest request)
         {
             var res = await _service.TaoAsync(CurrentUserId.Value, request);
             return CreatedApi(res, "Gửi đánh giá thành công.");
         }
 
-        // UC-54: PUT /api/danh-gia/{id} (Khách hàng)
+        // UC-54: PUT /api/danh-gia/{id}
         [HttpPut, Route("{id:int}")]
-        [JwtAuthorize(Roles = "KhachHang")]
+        [JwtAuthorize(Permission = Permissions.ReviewsEdit)]
         public async Task<IHttpActionResult> Sua(int id, [FromBody] SuaDanhGiaRequest request)
         {
             var res = await _service.SuaAsync(CurrentUserId.Value, id, request);
             return OkApi(res, "Chỉnh sửa đánh giá thành công.");
         }
 
-        // UC-55: POST /api/danh-gia/{id}/thich (Khách hàng, Nhân viên, Quản lý)
+        // UC-55: POST /api/danh-gia/{id}/thich
         [HttpPost, Route("{id:int}/thich")]
-        [JwtAuthorize(Roles = "KhachHang,NhanVien,QuanLy")]
+        [JwtAuthorize(Permission = Permissions.ReviewsLike)]
         public async Task<IHttpActionResult> Thich(int id)
         {
             var res = await _service.ThichAsync(CurrentUserId.Value, id);
             return OkApi(res);
         }
 
-        // UC-56: DELETE /api/danh-gia/{id} (Khách hàng, Quản lý)
+        // UC-56: DELETE /api/danh-gia/{id}
         [HttpDelete, Route("{id:int}")]
-        [JwtAuthorize(Roles = "KhachHang,QuanLy")]
+        [JwtAuthorize(Permission = Permissions.ReviewsDelete)]
         public async Task<IHttpActionResult> Xoa(int id, [FromBody] XoaDanhGiaRequest request = null)
         {
             await _service.XoaAsync(CurrentUserId.Value, CurrentUserRole, id, request);
             return OkApi<object>(null, "Xóa đánh giá thành công.");
         }
 
-        // UC-57: POST /api/danh-gia/{id}/tra-loi (Nhân viên, Quản lý)
+        // UC-57: POST /api/danh-gia/{id}/tra-loi
         [HttpPost, Route("{id:int}/tra-loi")]
-        [JwtAuthorize(Roles = "NhanVien,QuanLy")]
+        [JwtAuthorize(Permission = Permissions.ReviewsReply)]
         public async Task<IHttpActionResult> TraLoi(int id, [FromBody] TraLoiDanhGiaRequest request)
         {
             var res = await _service.TraLoiAsync(CurrentUserId.Value, id, request);

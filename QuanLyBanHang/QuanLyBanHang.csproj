@@ -147,6 +147,7 @@
     <Compile Include="Controllers\Api\GioHangController.cs" />
     <Compile Include="Controllers\Api\KhoController.cs" />
     <Compile Include="Controllers\Api\MaGiamGiaController.cs" />
+    <Compile Include="Controllers\Api\PhanQuyenController.cs" />
     <Compile Include="Controllers\Api\SanPhamController.cs" />
     <Compile Include="Controllers\Api\TaiKhoanController.cs" />
     <Compile Include="Controllers\Api\UploadController.cs" />
@@ -163,6 +164,7 @@
     <Compile Include="Data\Configurations\LichSuDonHangConfiguration.cs" />
     <Compile Include="Data\Configurations\LichSuKhoaTaiKhoanConfiguration.cs" />
     <Compile Include="Data\Configurations\MaGiamGiaConfiguration.cs" />
+    <Compile Include="Data\Configurations\RbacConfigurations.cs" />
     <Compile Include="Data\Configurations\PhanHoiDanhGiaConfiguration.cs" />
     <Compile Include="Data\Configurations\SanPhamConfiguration.cs" />
     <Compile Include="Data\Configurations\TaiKhoanConfiguration.cs" />
@@ -174,6 +176,7 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Infrastructure\Auth\JwtTokenHelper.cs" />
+    <Compile Include="Infrastructure\Auth\RbacPermissions.cs" />
     <Compile Include="Infrastructure\Filters\GlobalExceptionFilterAttribute.cs" />
     <Compile Include="Infrastructure\Filters\JwtAuthorizeAttribute.cs" />
     <Compile Include="Infrastructure\Filters\ValidateModelAttribute.cs" />
@@ -188,6 +191,7 @@
     <Compile Include="Models\DTOs\GioHang\GioHangDtos.cs" />
     <Compile Include="Models\DTOs\Kho\KhoDtos.cs" />
     <Compile Include="Models\DTOs\MaGiamGia\MaGiamGiaDtos.cs" />
+    <Compile Include="Models\DTOs\Rbac\RbacDTOs.cs" />
     <Compile Include="Models\DTOs\SanPham\SanPhamDtos.cs" />
     <Compile Include="Models\DTOs\TaiKhoan\TaiKhoanDtos.cs" />
     <Compile Include="Models\DTOs\XacThuc\XacThucDtos.cs" />
@@ -203,6 +207,7 @@
     <Compile Include="Models\Entities\LichSuKhoaTaiKhoan.cs" />
     <Compile Include="Models\Entities\MaGiamGia.cs" />
     <Compile Include="Models\Entities\PhanHoiDanhGia.cs" />
+    <Compile Include="Models\Entities\RbacEntities.cs" />
     <Compile Include="Models\Entities\SanPham.cs" />
     <Compile Include="Models\Entities\TaiKhoan.cs" />
     <Compile Include="Models\Entities\ThichDanhGia.cs" />
@@ -242,6 +247,7 @@
     <Compile Include="Services\Implementations\GioHangService.cs" />
     <Compile Include="Services\Implementations\KhoService.cs" />
     <Compile Include="Services\Implementations\MaGiamGiaService.cs" />
+    <Compile Include="Services\Implementations\RbacAuthorizationService.cs" />
     <Compile Include="Services\Implementations\SanPhamService.cs" />
     <Compile Include="Services\Implementations\TaiKhoanService.cs" />
     <Compile Include="Services\Implementations\XacThucService.cs" />
@@ -265,6 +271,7 @@
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
     <Content Include="Data\CapNhat_MatKhau_Mau.sql" />
+    <Content Include="Data\RBAC_Migration.sql" />
     <Content Include="Data\SQL_QuanLyBanHang_DuLieuMau.sql" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />

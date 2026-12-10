@@ -110,14 +110,19 @@ namespace QuanLyBanHang.Services.Implementations
             if (vaiTro == VaiTro.KhachHang.ToString() && dh.TaiKhoanId != nguoiDungId)
                 throw new ForbiddenException("Bạn không có quyền hủy đơn hàng này.");
 
-            if (dh.TrangThai != TrangThaiDonHang.ChoXacNhan.ToString() && dh.TrangThai != TrangThaiDonHang.DaXacNhan.ToString())
+            if (dh.TrangThai != TrangThaiDonHang.ChoXacNhan.ToString()
+                && dh.TrangThai != TrangThaiDonHang.DaXacNhan.ToString()
+                && dh.TrangThai != TrangThaiDonHang.DangChuanBi.ToString())
                 throw new BadRequestException("Đơn hàng ở trạng thái hiện tại không thể hủy. Vui lòng liên hệ cửa hàng.");
 
             _uow.BeginTransaction();
             try
             {
+                bool canHoanTien = dh.DaThanhToan;
                 dh.TrangThai = TrangThaiDonHang.DaHuy.ToString();
                 dh.LyDoHuy = request.LyDoHuy.Trim();
+                if (canHoanTien)
+                    dh.DaThanhToan = false;
 
                 // Hoàn tồn kho & ghi lịch sử biến động (HoanDon)
                 foreach (var ct in dh.ChiTietDonHangs)
@@ -156,7 +161,7 @@ namespace QuanLyBanHang.Services.Implementations
                     TaiKhoanId = nguoiDungId,
                     TrangThai = TrangThaiDonHang.DaHuy.ToString(),
                     ThoiDiem = DateTimeOffset.Now,
-                    GhiChu = dh.LyDoHuy
+                    GhiChu = canHoanTien ? string.Format("{0} (Đã hoàn tiền mô phỏng)", dh.LyDoHuy) : dh.LyDoHuy
                 });
 
                 await _uow.SaveChangesAsync();
@@ -185,6 +190,28 @@ namespace QuanLyBanHang.Services.Implementations
                 NguoiThucHien = ls.TaiKhoan != null ? ls.TaiKhoan.HoTen : "Hệ thống",
                 GhiChu = ls.GhiChu
             }).ToList();
+        }
+
+        // UC-42: Tra cứu hành trình đơn hàng theo mã đơn
+        public async Task<List<LichSuDonHangItemResponse>> TraCuuHanhTrinhTheoMaDonAsync(int khachHangId, string maDon)
+        {
+            if (string.IsNullOrWhiteSpace(maDon))
+                throw new BadRequestException("Vui lòng nhập mã đơn hàng cần tra cứu.");
+
+            var dh = await _uow.DonHangs.GetByMaDonAsync(maDon);
+            if (dh == null || dh.TaiKhoanId != khachHangId)
+                throw new NotFoundException("Không tìm thấy đơn hàng với mã này.");
+
+            return dh.LichSuDonHangs
+                .OrderBy(ls => ls.ThoiDiem)
+                .Select(ls => new LichSuDonHangItemResponse
+                {
+                    Id = ls.Id,
+                    TrangThai = ls.TrangThai,
+                    ThoiDiem = ls.ThoiDiem,
+                    NguoiThucHien = ls.TaiKhoan != null ? ls.TaiKhoan.HoTen : "Hệ thống",
+                    GhiChu = ls.GhiChu
+                }).ToList();
         }
 
         // UC-43: Nhân viên xác nhận đơn hàng

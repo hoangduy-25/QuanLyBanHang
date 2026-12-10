@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using System.Web.Http;
+using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Infrastructure.Filters;
 using QuanLyBanHang.Models.DTOs.DiaChi;
 using QuanLyBanHang.Services.Implementations;
@@ -9,7 +10,7 @@ using QuanLyBanHang.Services.Interfaces;
 namespace QuanLyBanHang.Controllers.Api
 {
     [RoutePrefix("api/dia-chi")]
-    [JwtAuthorize(Roles = "KhachHang")]
+    [JwtAuthorize(Permission = Permissions.AddressesManage)]
     public class DiaChiController : BaseApiController
     {
         private readonly IDiaChiService _service;
@@ -17,6 +18,11 @@ namespace QuanLyBanHang.Controllers.Api
         public DiaChiController()
         {
             _service = new DiaChiService(UnitOfWork);
+        }
+
+        public DiaChiController(IDiaChiService service) : base(null)
+        {
+            _service = service;
         }
 
         // UC-07: GET /api/dia-chi

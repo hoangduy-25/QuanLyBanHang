@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web.Http;
+using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Infrastructure.Filters;
 using QuanLyBanHang.Models.DTOs.BaoCao;
 using QuanLyBanHang.Services.Implementations;
@@ -12,7 +13,6 @@ using QuanLyBanHang.Services.Interfaces;
 namespace QuanLyBanHang.Controllers.Api
 {
     [RoutePrefix("api/bao-cao")]
-    [JwtAuthorize(Roles = "QuanLy")]
     public class BaoCaoController : BaseApiController
     {
         private readonly IBaoCaoService _service;
@@ -22,8 +22,14 @@ namespace QuanLyBanHang.Controllers.Api
             _service = new BaoCaoService(UnitOfWork);
         }
 
+        public BaoCaoController(IBaoCaoService service) : base(null)
+        {
+            _service = service;
+        }
+
         // UC-58: GET /api/bao-cao/tong-quan
         [HttpGet, Route("tong-quan")]
+        [JwtAuthorize(Permission = Permissions.ReportsView)]
         public async Task<IHttpActionResult> XemTongQuan([FromUri] DateTimeOffset? tuNgay = null, [FromUri] DateTimeOffset? denNgay = null)
         {
             var res = await _service.XemTongQuanAsync(tuNgay, denNgay);
@@ -32,6 +38,7 @@ namespace QuanLyBanHang.Controllers.Api
 
         // UC-59: GET /api/bao-cao/doanh-thu
         [HttpGet, Route("doanh-thu")]
+        [JwtAuthorize(Permission = Permissions.ReportsView)]
         public async Task<IHttpActionResult> XemBieuDoDoanhThu(
             [FromUri] DateTimeOffset? tuNgay = null,
             [FromUri] DateTimeOffset? denNgay = null,
@@ -43,6 +50,7 @@ namespace QuanLyBanHang.Controllers.Api
 
         // UC-60: GET /api/bao-cao/san-pham-ban-chay
         [HttpGet, Route("san-pham-ban-chay")]
+        [JwtAuthorize(Permission = Permissions.ReportsView)]
         public async Task<IHttpActionResult> XemSanPhamBanChay([FromUri] SanPhamBanChayQuery query)
         {
             var res = await _service.XemSanPhamBanChayAsync(query);
@@ -51,6 +59,7 @@ namespace QuanLyBanHang.Controllers.Api
 
         // UC-61: GET /api/bao-cao/san-pham-ton-lau
         [HttpGet, Route("san-pham-ton-lau")]
+        [JwtAuthorize(Permission = Permissions.ReportsView)]
         public async Task<IHttpActionResult> XemSanPhamTonLau([FromUri] SanPhamTonLauQuery query)
         {
             var res = await _service.XemSanPhamTonLauAsync(query);
@@ -59,6 +68,7 @@ namespace QuanLyBanHang.Controllers.Api
 
         // UC-62: GET /api/bao-cao/in-bao-cao
         [HttpGet, Route("in-bao-cao")]
+        [JwtAuthorize(Permission = Permissions.ReportsPrint)]
         public async Task<HttpResponseMessage> InBaoCao(
             [FromUri] string loaiBaoCao = "tong-quan",
             [FromUri] DateTimeOffset? tuNgay = null,

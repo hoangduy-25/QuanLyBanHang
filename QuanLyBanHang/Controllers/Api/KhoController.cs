@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using System.Web.Http;
+using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Infrastructure.Filters;
 using QuanLyBanHang.Models.DTOs.Kho;
 using QuanLyBanHang.Services.Implementations;
@@ -9,7 +10,6 @@ using QuanLyBanHang.Services.Interfaces;
 namespace QuanLyBanHang.Controllers.Api
 {
     [RoutePrefix("api/kho")]
-    [JwtAuthorize(Roles = "QuanLy")]
     public class KhoController : BaseApiController
     {
         private readonly IKhoService _service;
@@ -21,6 +21,7 @@ namespace QuanLyBanHang.Controllers.Api
 
         // UC-24: GET /api/kho
         [HttpGet, Route("")]
+        [JwtAuthorize(Permission = Permissions.InventoryView)]
         public async Task<IHttpActionResult> XemTonKho([FromUri] TonKhoFilterQuery query)
         {
             var res = await _service.XemTonKhoAsync(query);
@@ -29,6 +30,7 @@ namespace QuanLyBanHang.Controllers.Api
 
         // UC-25: POST /api/kho/nhap-tang
         [HttpPost, Route("nhap-tang")]
+        [JwtAuthorize(Permission = Permissions.InventoryImport)]
         public async Task<IHttpActionResult> NhapTang([FromBody] NhapTangKhoRequest request)
         {
             var res = await _service.NhapTangAsync(CurrentUserId.Value, request);
@@ -37,6 +39,7 @@ namespace QuanLyBanHang.Controllers.Api
 
         // UC-26: POST /api/kho/dieu-chinh-giam
         [HttpPost, Route("dieu-chinh-giam")]
+        [JwtAuthorize(Permission = Permissions.InventoryAdjust)]
         public async Task<IHttpActionResult> DieuChinhGiam([FromBody] DieuChinhGiamKhoRequest request)
         {
             var res = await _service.DieuChinhGiamAsync(CurrentUserId.Value, request);
@@ -50,6 +53,7 @@ namespace QuanLyBanHang.Controllers.Api
 
         // UC-27: PATCH /api/kho/{id}/nguong-toi-thieu
         [HttpPatch, Route("{id:int}/nguong-toi-thieu")]
+        [JwtAuthorize(Permission = Permissions.InventoryThreshold)]
         public async Task<IHttpActionResult> DatNguongToiThieu(int id, [FromBody] DatNguongToiThieuRequest request)
         {
             var res = await _service.DatNguongToiThieuAsync(id, request);
@@ -58,6 +62,7 @@ namespace QuanLyBanHang.Controllers.Api
 
         // UC-28: GET /api/kho/lich-su
         [HttpGet, Route("lich-su")]
+        [JwtAuthorize(Permission = Permissions.InventoryHistory)]
         public async Task<IHttpActionResult> XemLichSu([FromUri] BienDongKhoFilterQuery query)
         {
             var res = await _service.XemLichSuAsync(query);

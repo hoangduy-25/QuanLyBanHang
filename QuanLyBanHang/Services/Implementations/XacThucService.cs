@@ -14,7 +14,15 @@ namespace QuanLyBanHang.Services.Implementations
     public class XacThucService : IXacThucService
     {
         private const int MaxFailedAttempts = 5;
-        private const int LockoutMinutes = 15;
+        private const int LockoutMinutes = 5;
+        private static readonly System.Collections.Generic.List<string> PresetSecurityQuestions = new System.Collections.Generic.List<string>
+        {
+            "Món ăn yêu thích?",
+            "Trường đại học của bạn?",
+            "Lớp đại học của bạn?",
+            "Tên thú cưng đầu tiên của bạn?",
+            "Thành phố nơi bạn sinh ra?"
+        };
         private readonly IUnitOfWork _uow;
 
         public XacThucService(IUnitOfWork uow)
@@ -48,6 +56,8 @@ namespace QuanLyBanHang.Services.Implementations
                 CauHoiBaoMat = request.CauHoiBaoMat.Trim(),
                 CauTraLoiHash = PasswordHasher.HashSecurityAnswer(request.CauTraLoiBaoMat),
                 SoLanDangNhapSai = 0,
+                SoLanSaiBaoMat = 0,
+                TokenVersion = 1,
                 NgayTao = DateTimeOffset.Now
             };
 
@@ -113,8 +123,26 @@ namespace QuanLyBanHang.Services.Implementations
                 VaiTro = tk.VaiTro,
                 RedirectUrl = redirectUrl,
                 ExpiresAt = DateTimeOffset.Now.AddHours(8),
-                PasswordStamp = (tk.MatKhauHash ?? string.Empty).Split('.').LastOrDefault()
+                PasswordStamp = (tk.MatKhauHash ?? string.Empty).Split('.').LastOrDefault(),
+                TokenVersion = tk.TokenVersion
             };
+        }
+
+        // Đăng xuất: tăng TokenVersion để vô hiệu hóa JWT hiện tại
+        public async Task DangXuatAsync(int taiKhoanId)
+        {
+            var tk = await _uow.TaiKhoans.GetByIdAsync(taiKhoanId);
+            if (tk == null)
+                return;
+
+            tk.TokenVersion += 1;
+            await _uow.SaveChangesAsync();
+        }
+
+        // Danh sách câu hỏi bảo mật gợi ý dễ demo (UC-01, UC-05)
+        public System.Collections.Generic.List<string> LayDanhSachCauHoiBaoMat()
+        {
+            return new System.Collections.Generic.List<string>(PresetSecurityQuestions);
         }
 
         // UC-03 (Bước 3): Lấy câu hỏi bảo mật
@@ -131,10 +159,10 @@ namespace QuanLyBanHang.Services.Implementations
             if (tk.TrangThai == TrangThaiTaiKhoan.BiKhoa.ToString())
                 throw new ForbiddenException("Tài khoản của bạn đang bị khóa. Vui lòng liên hệ cửa hàng để được hỗ trợ.");
 
-            if (tk.KhoaTamDen.HasValue && tk.KhoaTamDen.Value > DateTimeOffset.Now)
+            if (tk.KhoaBaoMatDen.HasValue && tk.KhoaBaoMatDen.Value > DateTimeOffset.Now)
             {
-                var phutConLai = (int)Math.Ceiling((tk.KhoaTamDen.Value - DateTimeOffset.Now).TotalMinutes);
-                throw new ForbiddenException($"Chức năng đang tạm khóa do nhập sai nhiều lần. Vui lòng thử lại sau {phutConLai} phút.");
+                var phutConLai = (int)Math.Ceiling((tk.KhoaBaoMatDen.Value - DateTimeOffset.Now).TotalMinutes);
+                throw new ForbiddenException($"Chức năng đang tạm khóa do trả lời sai nhiều lần. Vui lòng thử lại sau {Math.Max(1, phutConLai)} phút.");
             }
 
             if (string.IsNullOrWhiteSpace(tk.CauHoiBaoMat) || string.IsNullOrWhiteSpace(tk.CauTraLoiHash))
@@ -164,18 +192,21 @@ namespace QuanLyBanHang.Services.Implementations
             if (tk.TrangThai == TrangThaiTaiKhoan.BiKhoa.ToString())
                 throw new ForbiddenException("Tài khoản của bạn đang bị khóa. Vui lòng liên hệ cửa hàng để được hỗ trợ.");
 
-            if (tk.KhoaTamDen.HasValue && tk.KhoaTamDen.Value > DateTimeOffset.Now)
-                throw new ForbiddenException("Chức năng khôi phục đang tạm khóa do trả lời sai quá nhiều lần. Vui lòng thử lại sau.");
+            if (tk.KhoaBaoMatDen.HasValue && tk.KhoaBaoMatDen.Value > DateTimeOffset.Now)
+            {
+                var phutConLai = (int)Math.Ceiling((tk.KhoaBaoMatDen.Value - DateTimeOffset.Now).TotalMinutes);
+                throw new ForbiddenException($"Chức năng khôi phục đang tạm khóa do trả lời sai quá nhiều lần. Vui lòng thử lại sau {Math.Max(1, phutConLai)} phút.");
+            }
 
             if (!PasswordHasher.VerifySecurityAnswer(request.CauTraLoiBaoMat, tk.CauTraLoiHash))
             {
-                tk.SoLanDangNhapSai += 1;
-                if (tk.SoLanDangNhapSai >= MaxFailedAttempts)
+                tk.SoLanSaiBaoMat += 1;
+                if (tk.SoLanSaiBaoMat >= MaxFailedAttempts)
                 {
-                    tk.KhoaTamDen = DateTimeOffset.Now.AddMinutes(LockoutMinutes);
-                    tk.SoLanDangNhapSai = 0;
+                    tk.KhoaBaoMatDen = DateTimeOffset.Now.AddMinutes(LockoutMinutes);
+                    tk.SoLanSaiBaoMat = 0;
                     await _uow.SaveChangesAsync();
-                    throw new ForbiddenException("Bạn đã trả lời sai quá 5 lần. Chức năng tạm khóa trong 15 phút.");
+                    throw new ForbiddenException($"Bạn đã trả lời sai quá {MaxFailedAttempts} lần. Chức năng tạm khóa trong {LockoutMinutes} phút.");
                 }
                 await _uow.SaveChangesAsync();
                 throw new BadRequestException("Câu trả lời bảo mật không chính xác.");
@@ -185,13 +216,14 @@ namespace QuanLyBanHang.Services.Implementations
                 throw new BadRequestException("Mật khẩu mới phải dài tối thiểu 8 ký tự, gồm chữ hoa, chữ thường và chữ số.");
 
             tk.MatKhauHash = PasswordHasher.Hash(request.MatKhauMoi);
-            tk.SoLanDangNhapSai = 0;
-            tk.KhoaTamDen = null;
+            tk.SoLanSaiBaoMat = 0;
+            tk.KhoaBaoMatDen = null;
+            tk.TokenVersion += 1;
             await _uow.SaveChangesAsync();
         }
 
         // UC-04: Đổi mật khẩu
-        public async Task DoiMatKhauAsync(int taiKhoanId, DoiMatKhauRequest request)
+        public async Task<DangNhapResponse> DoiMatKhauAsync(int taiKhoanId, DoiMatKhauRequest request)
         {
             if (request == null)
                 throw new BadRequestException("Dữ liệu yêu cầu không hợp lệ.");
@@ -210,7 +242,24 @@ namespace QuanLyBanHang.Services.Implementations
                 throw new BadRequestException("Mật khẩu mới phải dài tối thiểu 8 ký tự, gồm chữ hoa, chữ thường và chữ số.");
 
             tk.MatKhauHash = PasswordHasher.Hash(request.MatKhauMoi);
+            tk.TokenVersion += 1;
             await _uow.SaveChangesAsync();
+
+            string redirectUrl = "/";
+            if (tk.VaiTro == VaiTro.NhanVien.ToString()) redirectUrl = "/portal/orders";
+            else if (tk.VaiTro == VaiTro.QuanLy.ToString()) redirectUrl = "/portal";
+
+            return new DangNhapResponse
+            {
+                TaiKhoanId = tk.Id,
+                HoTen = tk.HoTen,
+                Email = tk.Email,
+                VaiTro = tk.VaiTro,
+                RedirectUrl = redirectUrl,
+                ExpiresAt = DateTimeOffset.Now.AddHours(8),
+                PasswordStamp = (tk.MatKhauHash ?? string.Empty).Split('.').LastOrDefault(),
+                TokenVersion = tk.TokenVersion
+            };
         }
 
         // UC-05: Điền / cập nhật câu hỏi bảo mật

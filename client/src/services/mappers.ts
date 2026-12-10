@@ -138,6 +138,7 @@ export function mapSanPhamToProduct(
     name: dto.ten,
     categoryId: String(dto.danhMucId),
     price: Number(dto.giaBan) || 0,
+    importPrice: typeof dto.giaNhap === 'number' ? Number(dto.giaNhap) : existing?.importPrice,
     description:
       typeof detail.moTa === 'string'
         ? detail.moTa

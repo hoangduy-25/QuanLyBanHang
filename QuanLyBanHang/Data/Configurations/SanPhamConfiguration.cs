@@ -17,6 +17,7 @@ namespace QuanLyBanHang.Data.Configurations
             Property(x => x.MoTa).IsRequired().HasMaxLength(2000).IsUnicode(true);
             Property(x => x.HinhAnh).IsOptional().HasMaxLength(500).IsUnicode(true);
             Property(x => x.GiaBan).IsRequired().HasPrecision(18, 2);
+            Property(x => x.GiaNhap).IsRequired().HasPrecision(18, 2);
             Property(x => x.HienThi).IsRequired();
             Property(x => x.IsDeleted).IsRequired();
             Property(x => x.NgayTao).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);

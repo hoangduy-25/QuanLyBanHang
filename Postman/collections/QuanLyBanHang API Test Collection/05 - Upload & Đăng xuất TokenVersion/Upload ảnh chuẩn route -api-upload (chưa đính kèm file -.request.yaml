@@ -1,0 +1,13 @@
+$kind: http-request
+name: Upload ảnh chuẩn route /api/upload (chưa đính kèm file -> 400)
+url: "{{baseUrl}}/api/upload?folder=products"
+method: POST
+headers:
+  Authorization: Bearer {{token_kh}}
+queryParams:
+  folder: products
+scripts:
+  - type: afterResponse
+    code: pm.test("Route /api/upload ton tai (tra 400 khi thieu file)", function(){ pm.response.to.have.status(400); });
+    language: text/javascript
+order: 1000

@@ -29,6 +29,7 @@ namespace QuanLyBanHang.Models.Entities
         public string MoTa { get; set; }
         public string HinhAnh { get; set; }
         public decimal GiaBan { get; set; }
+        public decimal GiaNhap { get; set; }
         public bool HienThi { get; set; }
         public bool IsDeleted { get; set; }
         public DateTimeOffset NgayTao { get; set; }
