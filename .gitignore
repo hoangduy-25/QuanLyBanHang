@@ -367,3 +367,7 @@ FodyWeavers.xsd
 client/node_modules/
 client/dist/
 client/.env.local
+
+# CI/CD Test Coverage & Publish artifacts
+coverage-report/
+publish/

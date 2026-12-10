@@ -96,40 +96,81 @@ namespace QuanLyBanHang.Services.Implementations
 
         public async Task<List<RoleWithPermissionsResponse>> GetAllRolesAsync()
         {
-            using (var db = new QuanLyBanHangDbContext())
+            try
             {
-                var roles = await db.Roles.AsNoTracking()
-                    .Include(r => r.RolePermissions.Select(rp => rp.Permission))
-                    .OrderBy(r => r.Id)
-                    .ToListAsync();
-
-                return roles.Select(r => new RoleWithPermissionsResponse
+                using (var db = new QuanLyBanHangDbContext())
                 {
-                    Id = r.Id,
-                    Name = r.Name,
-                    Description = r.Description,
-                    Permissions = r.RolePermissions
-                        .Select(rp => rp.Permission.Code)
-                        .OrderBy(c => c)
-                        .ToList()
-                }).ToList();
+                    var roles = await db.Roles.AsNoTracking()
+                        .Include(r => r.RolePermissions.Select(rp => rp.Permission))
+                        .OrderBy(r => r.Id)
+                        .ToListAsync();
+
+                    if (roles.Any())
+                    {
+                        return roles.Select(r => new RoleWithPermissionsResponse
+                        {
+                            Id = r.Id,
+                            Name = r.Name,
+                            Description = r.Description,
+                            Permissions = r.RolePermissions
+                                .Select(rp => rp.Permission.Code)
+                                .OrderBy(c => c)
+                                .ToList()
+                        }).ToList();
+                    }
+                }
             }
+            catch
+            {
+                // Fallback khi chưa chạy RBAC_Migration.sql
+            }
+
+            int idx = 1;
+            return RbacPermissionCatalog.GetDefaultRoleMatrix()
+                .Select(kv => new RoleWithPermissionsResponse
+                {
+                    Id = idx++,
+                    Name = kv.Key,
+                    Description = "Vai trò mặc định (" + kv.Key + ")",
+                    Permissions = kv.Value.OrderBy(c => c).ToList()
+                })
+                .ToList();
         }
 
         public async Task<List<PermissionItemResponse>> GetAllPermissionsAsync()
         {
-            using (var db = new QuanLyBanHangDbContext())
+            try
             {
-                return await db.Permissions.AsNoTracking()
-                    .OrderBy(p => p.Code)
-                    .Select(p => new PermissionItemResponse
-                    {
-                        Id = p.Id,
-                        Code = p.Code,
-                        Description = p.Description
-                    })
-                    .ToListAsync();
+                using (var db = new QuanLyBanHangDbContext())
+                {
+                    var perms = await db.Permissions.AsNoTracking()
+                        .OrderBy(p => p.Code)
+                        .Select(p => new PermissionItemResponse
+                        {
+                            Id = p.Id,
+                            Code = p.Code,
+                            Description = p.Description
+                        })
+                        .ToListAsync();
+
+                    if (perms.Any())
+                        return perms;
+                }
             }
+            catch
+            {
+                // Fallback khi chưa chạy RBAC_Migration.sql
+            }
+
+            int idx = 1;
+            return RbacPermissionCatalog.GetAllPermissionCodes()
+                .Select(code => new PermissionItemResponse
+                {
+                    Id = idx++,
+                    Code = code,
+                    Description = code
+                })
+                .ToList();
         }
 
         public async Task<RoleWithPermissionsResponse> UpdateRolePermissionsAsync(int roleId, IEnumerable<string> permissionCodes)

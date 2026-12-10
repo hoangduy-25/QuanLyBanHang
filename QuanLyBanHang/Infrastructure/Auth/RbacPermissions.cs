@@ -147,5 +147,21 @@ namespace QuanLyBanHang.Infrastructure.Auth
             }
             return set.OrderBy(x => x).ToList();
         }
+
+        public static IReadOnlyDictionary<string, string[]> GetDefaultRoleMatrix()
+        {
+            return DefaultRolePermissions;
+        }
+
+        public static List<string> GetAllPermissionCodes()
+        {
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in DefaultRolePermissions)
+            {
+                foreach (var p in kv.Value)
+                    set.Add(p);
+            }
+            return set.OrderBy(x => x).ToList();
+        }
     }
 }

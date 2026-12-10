@@ -238,5 +238,29 @@ namespace QuanLyBanHang.Tests.Rbac
             // Assert
             Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
         }
+
+        [Fact]
+        public void FallbackCatalog_GetDefaultRoleMatrix_ChuaDu3VaiTroChuan()
+        {
+            var matrix = RbacPermissionCatalog.GetDefaultRoleMatrix();
+
+            Assert.Equal(3, matrix.Count);
+            Assert.True(matrix.ContainsKey("KhachHang"));
+            Assert.True(matrix.ContainsKey("NhanVien"));
+            Assert.True(matrix.ContainsKey("QuanLy"));
+            Assert.Contains(Permissions.RbacManage, matrix["QuanLy"]);
+        }
+
+        [Fact]
+        public void FallbackCatalog_GetAllPermissionCodes_DayDuVaKhongTrungLap()
+        {
+            var codes = RbacPermissionCatalog.GetAllPermissionCodes();
+
+            Assert.NotEmpty(codes);
+            Assert.Equal(codes.Count, codes.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+            Assert.Contains(Permissions.RbacManage, codes);
+            Assert.Contains(Permissions.CheckoutExecute, codes);
+            Assert.Contains(Permissions.OrdersConfirm, codes);
+        }
     }
 }
