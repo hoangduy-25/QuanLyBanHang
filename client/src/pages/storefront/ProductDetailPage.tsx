@@ -216,7 +216,7 @@ export const ProductDetailPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-zinc-200/70 p-6 lg:p-8 grid grid-cols-1 md:grid-cols-12 gap-8">
         {/* Left 6 Cols: Placeholder Image */}
         <div className="md:col-span-6">
-                  <div className="relative flex h-[360px] items-center justify-center overflow-hidden rounded-2xl border border-zinc-100 bg-white p-4 sm:h-[420px]">
+                  <div className="hc-img-stage relative flex h-[360px] items-center justify-center overflow-hidden rounded-2xl border border-zinc-100 bg-white p-4 sm:h-[420px]">
             <img
               src={product.imageUrl}
               alt={product.name}

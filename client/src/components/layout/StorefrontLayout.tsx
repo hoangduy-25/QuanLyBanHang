@@ -99,13 +99,15 @@ export const StorefrontLayout: React.FC = () => {
   return (
     <div
       className={`min-h-screen flex flex-col text-zinc-900 ${
-        isAuthPage ? 'auth-doodle-bg' : 'bg-[#f8f9fa]'
+        isAuthPage ? 'auth-doodle-bg' : 'hc-ambient-bg'
       }`}
     >
-      {/* Two-Row Header */}
+      {/* Two-Row Frosted Glass Header */}
       <header
-        className={`sticky top-0 z-30 backdrop-blur-md border-b border-zinc-200/80 ${
-          isAuthPage ? 'bg-white/95' : 'bg-[#f8f9fa]/95'
+        className={`sticky top-0 z-30 backdrop-blur-xl border-b transition-colors ${
+          isAuthPage
+            ? 'bg-white/85 border-zinc-200/70 shadow-[0_4px_20px_-6px_rgba(0,85,165,0.06)]'
+            : 'bg-white/85 border-zinc-200/70 shadow-[0_6px_26px_-8px_rgba(15,45,95,0.07)]'
         }`}
       >
         <div className="max-w-5xl mx-auto px-6 pt-3.5 pb-2.5">
@@ -134,7 +136,7 @@ export const StorefrontLayout: React.FC = () => {
 
             {/* Wide Search Bar */}
             <div className="relative flex-1">
-              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
@@ -143,7 +145,7 @@ export const StorefrontLayout: React.FC = () => {
                   if (location.pathname !== '/') navigate('/');
                 }}
                 placeholder="Tìm kiếm..."
-                className="w-full h-9 pl-9 pr-4 rounded-full bg-white border border-zinc-200/80 text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-colors"
+                className="w-full h-9 pl-9 pr-4 rounded-full bg-white/95 border border-zinc-200/80 shadow-[0_2px_10px_-2px_rgba(15,45,95,0.04)] text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:border-blue-300 transition-all"
               />
             </div>
 
@@ -153,7 +155,7 @@ export const StorefrontLayout: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate(portalHomePath)}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-blue-50 text-blue-600 text-xs font-medium hover:bg-blue-100/80 transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-blue-50/90 border border-blue-200/70 text-[#0055a5] text-xs font-medium hover:bg-blue-100/80 shadow-[0_2px_10px_-2px_rgba(0,85,165,0.1)] transition-all"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
                   <span>Trang quản trị</span>
@@ -162,12 +164,12 @@ export const StorefrontLayout: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/cart')}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-blue-50 text-blue-600 text-xs font-medium hover:bg-blue-100/80 transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-blue-50/90 border border-blue-200/70 text-[#0055a5] text-xs font-medium hover:bg-blue-100/80 shadow-[0_2px_10px_-2px_rgba(0,85,165,0.1)] transition-all"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
                   <span>Giỏ hàng</span>
                   {totalCartItems > 0 && (
-                    <span className="ml-0.5 w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-semibold inline-flex items-center justify-center">
+                    <span className="ml-0.5 w-4 h-4 rounded-full bg-[#0055a5] text-white text-[10px] font-semibold inline-flex items-center justify-center">
                       {totalCartItems}
                     </span>
                   )}
@@ -179,7 +181,7 @@ export const StorefrontLayout: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/auth')}
-                  className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-white border border-zinc-200/80 hover:bg-zinc-100 text-xs font-medium text-zinc-800 transition-colors focus:outline-none"
+                  className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-white/85 backdrop-blur-md border border-zinc-200/80 hover:bg-white shadow-[0_2px_10px_-2px_rgba(15,45,95,0.05)] text-xs font-medium text-zinc-800 transition-all focus:outline-none"
                 >
                   <UserIcon className="w-3.5 h-3.5 text-zinc-700" />
                   <span>Đăng nhập</span>
@@ -188,7 +190,7 @@ export const StorefrontLayout: React.FC = () => {
                 <div className="relative" ref={menuRef}>
                   <button
                     onClick={() => setMenuOpen((prev) => !prev)}
-                    className="flex items-center gap-2.5 pl-1.5 pr-3 h-9 rounded-full bg-white border border-zinc-200/80 hover:bg-zinc-100 transition-colors focus:outline-none"
+                    className="flex items-center gap-2.5 pl-1.5 pr-3 h-9 rounded-full bg-white/85 backdrop-blur-md border border-zinc-200/80 hover:bg-white shadow-[0_2px_10px_-2px_rgba(15,45,95,0.05)] transition-all focus:outline-none"
                   >
                     {currentUser.avatar ? (
                       <img

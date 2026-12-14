@@ -10,8 +10,9 @@ import {
   X,
 } from 'lucide-react';
 import {
-  Line,
-  LineChart,
+  Area,
+  AreaChart,
+  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -416,14 +417,14 @@ export const ReportsAndAnalyticsPage: React.FC = () => {
 
       {/* 6 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[116px]">
+        <div className="bg-gradient-to-br from-white/95 via-white/85 to-blue-50/85 backdrop-blur-md rounded-2xl border border-blue-200/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_28px_-10px_rgba(0,85,165,0.14)] p-4 flex flex-col justify-between min-h-[116px]">
           <div className="space-y-1.5">
             <span className="block text-xs text-zinc-500">Tổng doanh thu</span>
             <span className="inline-block text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap">
               Hoàn thành
             </span>
           </div>
-          <div className="text-lg font-bold text-zinc-900 whitespace-nowrap mt-3">
+          <div className="text-lg font-bold text-[#0055a5] whitespace-nowrap mt-3">
             {formatVND(totalRevenue)}
           </div>
         </div>
@@ -556,17 +557,29 @@ export const ReportsAndAnalyticsPage: React.FC = () => {
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={revenueSeries}>
+                <AreaChart data={revenueSeries} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="hcRevenueFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#0055a5" stopOpacity={0.24} />
+                      <stop offset="65%" stopColor="#3b82f6" stopOpacity={0.07} />
+                      <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid
+                    vertical={false}
+                    stroke="#dbe7f8"
+                    strokeDasharray="3 3"
+                  />
                   <XAxis
                     dataKey="label"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 11, fill: '#a1a1aa' }}
+                    tick={{ fontSize: 11, fill: '#94a3b8' }}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 11, fill: '#a1a1aa' }}
+                    tick={{ fontSize: 11, fill: '#94a3b8' }}
                     tickFormatter={(v) =>
                       v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : `${Math.round(v / 1000)}k`
                     }
@@ -575,19 +588,24 @@ export const ReportsAndAnalyticsPage: React.FC = () => {
                   <Tooltip
                     formatter={(val: number) => [formatVND(val), 'Doanh thu']}
                     contentStyle={{
-                      borderRadius: '12px',
-                      border: '1px solid #e4e4e7',
+                      borderRadius: '14px',
+                      border: '1px solid rgba(255, 255, 255, 0.9)',
+                      backgroundColor: 'rgba(255, 255, 255, 0.92)',
+                      backdropFilter: 'blur(12px)',
+                      boxShadow: '0 12px 30px -8px rgba(0, 85, 165, 0.16)',
                       fontSize: '12px',
                     }}
                   />
-                  <Line
+                  <Area
                     type="monotone"
                     dataKey="value"
-                    stroke="#0284c7"
-                    strokeWidth={2}
-                    dot={{ r: 4, fill: '#0284c7' }}
+                    stroke="#0055a5"
+                    strokeWidth={2.5}
+                    fill="url(#hcRevenueFill)"
+                    dot={{ r: 4, fill: '#ffffff', stroke: '#0055a5', strokeWidth: 2 }}
+                    activeDot={{ r: 6, fill: '#0055a5', stroke: '#ffffff', strokeWidth: 2.5 }}
                   />
-                </LineChart>
+                </AreaChart>
               </ResponsiveContainer>
             )}
           </div>
