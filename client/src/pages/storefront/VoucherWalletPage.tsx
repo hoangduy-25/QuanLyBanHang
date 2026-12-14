@@ -1,18 +1,13 @@
 import React, { useState, useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Ticket,
   Search,
   Copy,
   Check,
   Info,
-  ArrowLeft,
   Calendar,
-  Tag,
   X,
-  ArrowRight,
-  CheckCircle2,
-  AlertCircle,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { PaginationBar } from '../../components/common/PaginationBar';
@@ -20,36 +15,8 @@ import { Voucher } from '../../types/domain';
 import { formatVND, formatDate } from '../../utils/formatters';
 
 export const VoucherWalletPage: React.FC = () => {
-  const { vouchers, cart, products } = useApp();
+  const { vouchers } = useApp();
   const navigate = useNavigate();
-
-  const estimateVoucherForCart = (
-    v: Voucher,
-    subtotal: number
-  ): { ok: boolean; discountAmount: number; message: string } => {
-    if (subtotal < v.minOrderValue) {
-      return {
-        ok: false,
-        discountAmount: 0,
-        message: `Đơn tối thiểu ${formatVND(v.minOrderValue)} (còn thiếu ${formatVND(
-          v.minOrderValue - subtotal
-        )}).`,
-      };
-    }
-    let discount =
-      v.discountType === 'PhanTram'
-        ? Math.round((subtotal * v.discountValue) / 100)
-        : v.discountValue;
-    if (
-      v.discountType === 'PhanTram' &&
-      v.maxDiscountAmount &&
-      discount > v.maxDiscountAmount
-    ) {
-      discount = v.maxDiscountAmount;
-    }
-    discount = Math.min(discount, subtotal);
-    return { ok: true, discountAmount: discount, message: 'Đủ điều kiện áp dụng.' };
-  };
 
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -57,15 +24,6 @@ export const VoucherWalletPage: React.FC = () => {
   const [selectedVoucher, setSelectedVoucher] = useState<Voucher | null>(null);
 
   const pageSize = 6;
-
-  // Calculate current active cart subtotal so user can immediately see if their cart qualifies
-  const currentCartSubtotal = useMemo(() => {
-    return cart.reduce((sum, item) => {
-      const p = products.find((prod) => prod.id === item.productId);
-      if (!p || !p.isVisible || p.isDeleted || p.stock === 0) return sum;
-      return sum + p.price * Math.min(item.quantity, p.stock);
-    }, 0);
-  }, [cart, products]);
 
   const now = new Date();
 
@@ -126,79 +84,46 @@ export const VoucherWalletPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="space-y-5 pb-16">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-500 hover:text-zinc-900 transition-colors mb-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Quay lại cửa hàng
-          </Link>
-          <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
-            Kho mã giảm giá
-          </h1>
-          <p className="text-[13px] text-zinc-500 mt-0.5">
-            Tra cứu và áp dụng các ưu đãi đang có hiệu lực cho đơn hàng của bạn
-          </p>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
+          Kho mã giảm giá
+        </h1>
+        <p className="text-[13px] text-zinc-500 mt-0.5">
+          Tra cứu và áp dụng các ưu đãi đang có hiệu lực cho đơn hàng của bạn
+        </p>
+      </div>
 
-        {currentCartSubtotal > 0 && (
-          <div className="bg-white rounded-2xl border border-zinc-200/70 px-4 py-2.5 flex items-center gap-3">
-            <div className="text-[12px] text-zinc-500">
-              Tạm tính giỏ hàng hiện tại:{' '}
-              <span className="font-bold text-zinc-900">
-                {formatVND(currentCartSubtotal)}
-              </span>
-            </div>
-            <Link
-              to="/checkout"
-              className="text-[12px] font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
-            >
-              Thanh toán
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+      {/* Standalone Search Pill */}
+      <div className="relative max-w-md">
+        <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="text"
+          maxLength={50}
+          value={searchQuery}
+          onChange={(e) => {
+            setSearchQuery(e.target.value);
+            setCurrentPage(1);
+          }}
+          placeholder="Tìm theo mã code (VD: HCSHOP10) hoặc mô tả ưu đãi..."
+          className="w-full h-10 pl-10 pr-8 rounded-full bg-white/80 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:bg-white border border-zinc-200/80 focus:border-zinc-300 transition-all"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setCurrentPage(1);
+            }}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         )}
       </div>
 
-      {/* Search Control (UC-46) */}
-      <div className="bg-white rounded-3xl border border-zinc-200/70 p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            maxLength={50}
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setCurrentPage(1);
-            }}
-            placeholder="Tìm theo mã code (VD: HCSHOP10) hoặc mô tả ưu đãi..."
-            className="w-full h-10 pl-10 pr-8 rounded-full bg-[#f4f4f5] text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:bg-white border border-transparent focus:border-zinc-300 transition-all"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setCurrentPage(1);
-              }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[12px] font-medium self-start sm:self-auto">
-          Đang khả dụng ({filteredVouchers.length})
-        </span>
-      </div>
-
-      {/* Voucher Grid (UC-45) */}
+      {/* Voucher Grid */}
       {filteredVouchers.length === 0 ? (
         <div className="bg-white rounded-3xl border border-zinc-200/70 p-12 text-center max-w-md mx-auto">
           <div className="w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-400 flex items-center justify-center mx-auto mb-3">
@@ -213,174 +138,112 @@ export const VoucherWalletPage: React.FC = () => {
         </div>
       ) : (
         <>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {paginatedVouchers.map((voucher) => {
-            const state = getVoucherState(voucher);
-            const usagePercent = Math.min(
-              100,
-              Math.round((voucher.usedCount / voucher.usageLimit) * 100)
-            );
-            const checkWithCurrentCart =
-              currentCartSubtotal > 0
-                ? estimateVoucherForCart(voucher, currentCartSubtotal)
-                : null;
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {paginatedVouchers.map((voucher) => {
+              const state = getVoucherState(voucher);
+              const usagePercent = Math.min(
+                100,
+                Math.round((voucher.usedCount / voucher.usageLimit) * 100)
+              );
 
-            return (
-              <div
-                key={voucher.id}
-                className={`bg-white rounded-[22px] border p-5 flex flex-col justify-between transition-all ${
-                  state.canUse
-                    ? 'border-zinc-200/80 hover:border-zinc-300'
-                    : 'border-zinc-200/50 opacity-70 bg-zinc-50/50'
-                }`}
-              >
-                <div>
-                  {/* Top row: Code pill + Status badge */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 text-white text-[12px] font-mono font-bold tracking-wider">
-                      <Tag className="w-3.5 h-3.5 text-blue-400" />
-                      {voucher.code}
-                    </div>
+              const conditionSummary =
+                voucher.discountType === 'PhanTram' && voucher.maxDiscountAmount
+                  ? `tối đa ${formatVND(voucher.maxDiscountAmount)}${
+                      voucher.minOrderValue > 0
+                        ? ` cho đơn từ ${formatVND(voucher.minOrderValue)}`
+                        : ''
+                    }`
+                  : voucher.minOrderValue > 0
+                  ? `cho đơn từ ${formatVND(voucher.minOrderValue)}`
+                  : voucher.description;
 
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
-                        state.status === 'ACTIVE'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
-                          : state.status === 'UPCOMING'
-                          ? 'bg-blue-50 text-blue-700 border border-blue-200/60'
-                          : 'bg-zinc-100 text-zinc-500'
-                      }`}
-                    >
-                      {state.label}
-                    </span>
-                  </div>
-
-                  {/* Discount headline */}
-                  <div className="flex items-baseline gap-2">
-                    <h3 className="text-lg font-bold text-zinc-900">
+              return (
+                <div
+                  key={voucher.id}
+                  className="rounded-[22px] border border-[#f5d5cb] bg-gradient-to-b from-[#fce0d7] via-[#fef5f2] to-white p-5 flex flex-col justify-between transition-all hover:border-[#eba995] hover:shadow-sm"
+                >
+                  <div>
+                    {/* Discount headline */}
+                    <h3 className="text-lg font-bold text-zinc-900 leading-snug">
                       {voucher.discountType === 'PhanTram'
                         ? `Giảm ${voucher.discountValue}%`
                         : `Giảm ${formatVND(voucher.discountValue)}`}
                     </h3>
-                    {voucher.discountType === 'PhanTram' &&
-                      voucher.maxDiscountAmount && (
-                        <span className="text-[12px] text-zinc-500">
-                          (Tối đa {formatVND(voucher.maxDiscountAmount)})
-                        </span>
-                      )}
-                  </div>
+                    <p className="text-[13px] text-zinc-600 mt-0.5">
+                      {conditionSummary}
+                    </p>
 
-                  <p className="text-[13px] text-zinc-600 mt-1">
-                    {voucher.description}
-                  </p>
-
-                  {/* Min order & Dates */}
-                  <div className="mt-3 pt-3 border-t border-zinc-100 grid grid-cols-2 gap-2 text-[12px] text-zinc-500">
-                    <div>
-                      Đơn tối thiểu:{' '}
-                      <span className="font-semibold text-zinc-800">
-                        {formatVND(voucher.minOrderValue)}
-                      </span>
-                    </div>
-                    <div className="text-right">
+                    {/* Remaining usage + progress bar */}
+                    <div className="mt-5 text-[12px] text-zinc-500">
                       Còn lại:{' '}
-                      <span className="font-semibold text-zinc-800">
+                      <span className="font-semibold text-zinc-900">
                         {state.remaining}/{voucher.usageLimit} lượt
                       </span>
                     </div>
-                  </div>
-
-                  {/* Usage progress bar */}
-                  <div className="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden mt-2">
-                    <div
-                      className={`h-full rounded-full ${
-                        state.canUse ? 'bg-zinc-900' : 'bg-zinc-400'
-                      }`}
-                      style={{ width: `${usagePercent}%` }}
-                    />
-                  </div>
-
-                  {/* Live compatibility indicator with current cart */}
-                  {checkWithCurrentCart && state.canUse && (
-                    <div
-                      className={`mt-3 px-3 py-1.5 rounded-xl text-[12px] flex items-center gap-1.5 ${
-                        checkWithCurrentCart.ok
-                          ? 'bg-emerald-50/70 text-emerald-800'
-                          : 'bg-amber-50/70 text-amber-800'
-                      }`}
-                    >
-                      {checkWithCurrentCart.ok ? (
-                        <>
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <span>
-                            Giỏ hàng đủ điều kiện — Giảm ngay{' '}
-                            <strong>{formatVND(checkWithCurrentCart.discountAmount)}</strong>
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                          <span>{checkWithCurrentCart.message}</span>
-                        </>
-                      )}
+                    <div className="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden mt-2">
+                      <div
+                        className={`h-full rounded-full bg-[#EE4D2D] ${
+                          voucher.usedCount > 0 ? 'min-w-[8px]' : ''
+                        }`}
+                        style={{ width: `${usagePercent}%` }}
+                      />
                     </div>
-                  )}
-                </div>
-
-                {/* Actions */}
-                <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1 text-[11px] text-zinc-400">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>HSD: {formatDate(voucher.endDate)}</span>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedVoucher(voucher)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-medium bg-[#f4f4f5] text-zinc-700 hover:bg-zinc-200/80 transition-colors"
-                    >
-                      <Info className="w-3.5 h-3.5" />
-                      Chi tiết
-                    </button>
+                  {/* Footer Actions */}
+                  <div className="mt-5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
+                      <Calendar className="w-3.5 h-3.5" />
+                      <span>HSD: {formatDate(voucher.endDate)}</span>
+                    </div>
 
-                    <button
-                      type="button"
-                      disabled={!state.canUse}
-                      onClick={() => handleCopyCode(voucher.code)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-medium transition-colors ${
-                        !state.canUse
-                          ? 'bg-zinc-100 text-zinc-400 cursor-not-allowed'
-                          : copiedCode === voucher.code
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-zinc-900 text-white hover:bg-zinc-800'
-                      }`}
-                    >
-                      {copiedCode === voucher.code ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          Đã chép
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          Sao chép
-                        </>
-                      )}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedVoucher(voucher)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-medium bg-white border border-zinc-200/80 text-zinc-700 hover:bg-zinc-50 transition-colors"
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                        Chi tiết
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={!state.canUse}
+                        onClick={() => handleCopyCode(voucher.code)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-medium transition-colors ${
+                          !state.canUse
+                            ? 'bg-zinc-100 text-zinc-400 cursor-not-allowed'
+                            : copiedCode === voucher.code
+                            ? 'bg-emerald-600 text-white border border-emerald-600'
+                            : 'bg-white border border-[#dc6b4a] text-[#c85535] hover:bg-[#fff5f2]'
+                        }`}
+                      >
+                        {copiedCode === voucher.code ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" />
+                            Đã chép
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            Sao chép
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-        <PaginationBar
-          currentPage={currentPage}
-          totalItems={filteredVouchers.length}
-          pageSize={pageSize}
-          onPageChange={setCurrentPage}
-          itemLabel="mã giảm giá"
-        />
+              );
+            })}
+          </div>
+          <PaginationBar
+            currentPage={currentPage}
+            totalItems={filteredVouchers.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            itemLabel="mã giảm giá"
+          />
         </>
       )}
 

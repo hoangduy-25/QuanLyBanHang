@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { Heart, Plus, ArrowLeft, Trash2, ShoppingBag, CheckCircle2 } from 'lucide-react';
+import { Heart, Plus, Trash2, ShoppingBag, CheckCircle2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatVND } from '../../utils/formatters';
 
@@ -88,13 +88,6 @@ export const WishlistPage: React.FC = () => {
     <div className="space-y-6 pb-16">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-500 hover:text-zinc-900 transition-colors mb-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Quay lại cửa hàng
-          </Link>
           <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
             Danh sách yêu thích ({wishlistProducts.length})
           </h1>

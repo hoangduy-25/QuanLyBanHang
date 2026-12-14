@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  ArrowLeft,
   Check,
   Heart,
   MessageSquare,
@@ -212,15 +211,6 @@ export const ProductDetailPage: React.FC = () => {
           {toastMsg}
         </div>
       )}
-
-      {/* Back Link */}
-      <button
-        onClick={() => navigate('/')}
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 transition-colors"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Danh sách sản phẩm</span>
-      </button>
 
       {/* Main Product Detail Card (UC-18) */}
       <div className="bg-white rounded-2xl border border-zinc-200/70 p-6 lg:p-8 grid grid-cols-1 md:grid-cols-12 gap-8">

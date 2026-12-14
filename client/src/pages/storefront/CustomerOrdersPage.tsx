@@ -3,7 +3,6 @@ import { Link, Navigate } from 'react-router-dom';
 import {
   Package,
   Search,
-  ArrowLeft,
   CheckCircle2,
   XCircle,
   AlertCircle,
@@ -12,7 +11,6 @@ import {
   MapPin,
   CreditCard,
   X,
-  RotateCcw,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { ImageUploadField } from '../../components/common/ImageUploadField';
@@ -37,6 +35,18 @@ const JOURNEY_STEPS: { status: OrderStatus; label: string }[] = [
   { status: 'DangGiao', label: 'Đang giao' },
   { status: 'HoanThanh', label: 'Hoàn thành' },
 ];
+
+const ORDER_DETAIL_HEADING: Record<
+  OrderStatus,
+  { title: string; colorClass: string }
+> = {
+  ChoXacNhan: { title: 'Đang chờ xác nhận', colorClass: 'text-amber-600' },
+  DaXacNhan: { title: 'Đã xác nhận đơn hàng', colorClass: 'text-blue-600' },
+  DangChuanBi: { title: 'Đang chuẩn bị hàng', colorClass: 'text-indigo-600' },
+  DangGiao: { title: 'Đơn hàng đang giao', colorClass: 'text-sky-600' },
+  HoanThanh: { title: 'Đơn hàng đã hoàn thành', colorClass: 'text-emerald-600' },
+  DaHuy: { title: 'Đã hủy đơn hàng', colorClass: 'text-rose-600' },
+};
 
 const CANCEL_REASONS = [
   'Tôi muốn thay đổi địa chỉ hoặc số điện thoại nhận hàng',
@@ -249,29 +259,13 @@ export const CustomerOrdersPage: React.FC = () => {
   return (
     <div className="space-y-6 pb-16">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-500 hover:text-zinc-900 transition-colors mb-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Tiếp tục mua sắm
-          </Link>
-          <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
-            Đơn hàng của tôi ({myOrders.length})
-          </h1>
-          <p className="text-[13px] text-zinc-500 mt-0.5">
-            Theo dõi tiến trình vận chuyển và quản lý lịch sử mua hàng
-          </p>
-        </div>
-
-        <Link
-          to="/account"
-          className="px-4 py-2 rounded-full bg-white border border-zinc-200/80 text-[13px] font-medium text-zinc-800 hover:border-zinc-900 transition-colors"
-        >
-          Hồ sơ & Sổ địa chỉ
-        </Link>
+      <div>
+        <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
+          Đơn hàng của tôi ({myOrders.length})
+        </h1>
+        <p className="text-[13px] text-zinc-500 mt-0.5">
+          Theo dõi và quản lý các đơn hàng
+        </p>
       </div>
 
       {feedback && (
@@ -312,7 +306,7 @@ export const CustomerOrdersPage: React.FC = () => {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              placeholder="Tìm theo mã đơn (VD: DH2026...) hoặc tên sản phẩm..."
+              placeholder="Tìm theo mã đơn, hoặc tên sản phẩm..."
               className="w-full h-10 pl-10 pr-4 rounded-full bg-[#f4f4f5] text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:bg-white border border-transparent focus:border-zinc-300"
             />
           </div>
@@ -360,7 +354,7 @@ export const CustomerOrdersPage: React.FC = () => {
           <p className="text-[12px] text-rose-600">{dateRangeError}</p>
         )}
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           {STATUS_TABS.map((tab) => {
             const count =
               tab.id === 'ALL'
@@ -476,30 +470,30 @@ export const CustomerOrdersPage: React.FC = () => {
             />
           </div>
 
-          {/* Right Column: Order Detail & Visual Journey Timeline (UC-39, UC-41, UC-42, UC-53) */}
+          {/* Right Column: Order Detail & Timeline */}
           {activeOrder && (
-            <div className="lg:col-span-7 bg-white rounded-3xl border border-zinc-200/80 p-6 sm:p-7 space-y-6">
-              {/* Top bar */}
-              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-zinc-100">
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-zinc-200/80 p-6 sm:p-7 space-y-5">
+              {/* Top Status Header */}
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                    Chi tiết đơn hàng
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                    MÃ ĐƠN: {activeOrder.code}
                   </div>
-                  <div className="flex items-center gap-2.5 mt-1">
-                    <h2 className="text-xl font-bold font-mono text-zinc-900">
-                      #{activeOrder.code}
-                    </h2>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                        ORDER_STATUS_META[activeOrder.status].badgeClass
-                      }`}
-                    >
-                      {ORDER_STATUS_META[activeOrder.status].label}
-                    </span>
-                  </div>
-                  <div className="text-[12px] text-zinc-500 mt-1">
+                  <h2
+                    className={`text-xl font-bold tracking-tight mt-0.5 ${
+                      ORDER_DETAIL_HEADING[activeOrder.status].colorClass
+                    }`}
+                  >
+                    {ORDER_DETAIL_HEADING[activeOrder.status].title}
+                  </h2>
+                  <div className="text-[12px] text-zinc-400 mt-0.5">
                     Đặt lúc: {formatDateTime(activeOrder.createdAt)}
                   </div>
+                  {activeOrder.status === 'DaHuy' && activeOrder.cancelReason && (
+                    <div className="text-[12px] text-zinc-600 mt-1.5">
+                      Lý do: <strong className="text-zinc-900">{activeOrder.cancelReason}</strong>
+                    </div>
+                  )}
                 </div>
 
                 {/* Cancel Order Action */}
@@ -515,38 +509,11 @@ export const CustomerOrdersPage: React.FC = () => {
                     Hủy đơn hàng
                   </button>
                 )}
-
-                {activeOrder.status === 'DangGiao' && (
-                  <span
-                    title="Đơn hàng đang trên đường giao nên không thể hủy trực tuyến"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-100 text-zinc-400 text-[11px] font-medium cursor-not-allowed"
-                  >
-                    Đang giao hàng
-                  </span>
-                )}
               </div>
 
-              {/* Visual Order Journey Stepper & Timeline */}
+              {/* Order Progress Stepper (non-cancelled) + Compact Timeline */}
               <div className="space-y-4">
-                <div className="text-[12px] font-bold uppercase tracking-wider text-zinc-400">
-                  Tiến trình đơn hàng
-                </div>
-
-                {activeOrder.status === 'DaHuy' ? (
-                  <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 flex items-start gap-3">
-                    <RotateCcw className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-                    <div className="text-[13px]">
-                      <div className="font-bold text-rose-900">
-                        Đơn hàng đã bị hủy — Đã hoàn trả tồn kho & lượt mã giảm giá
-                      </div>
-                      {activeOrder.cancelReason && (
-                        <div className="text-rose-700 mt-0.5">
-                          Lý do hủy: <strong>{activeOrder.cancelReason}</strong>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ) : (
+                {activeOrder.status !== 'DaHuy' && (
                   <div className="grid grid-cols-5 gap-2 pt-1">
                     {JOURNEY_STEPS.map((step, idx) => {
                       const currentIdx = getStepIndex(activeOrder.status);
@@ -576,11 +543,7 @@ export const CustomerOrdersPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* Detailed Timeline Logs (UC-42, ISS-10) */}
                 <div className="bg-[#f8f9fa] rounded-2xl border border-zinc-200/60 p-4 space-y-3">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
-                    Nhật ký hành trình đơn hàng ({activeOrder.timeline.length} mốc)
-                  </div>
                   {[...activeOrder.timeline].reverse().map((entry, idx) => {
                     const entryMeta = ORDER_STATUS_META[entry.status];
                     return (
@@ -590,20 +553,19 @@ export const CustomerOrdersPage: React.FC = () => {
                             idx === 0 ? 'bg-zinc-900 ring-4 ring-zinc-900/10' : 'bg-zinc-300'
                           }`}
                         />
-                        <div className="flex-1 space-y-1">
+                        <div className="flex-1 space-y-0.5">
                           <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-zinc-900">
+                              {entry.note}
+                            </span>
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${entryMeta.badgeClass}`}
                             >
                               {entryMeta.label}
                             </span>
-                            <span className="font-semibold text-zinc-900">
-                              {entry.note}
-                            </span>
                           </div>
-                          <div className="text-zinc-500 text-[11px]">
+                          <div className="text-zinc-400 text-[11px]">
                             {formatDateTime(entry.timestamp)}
-                            {entry.actorName ? ` • Thực hiện bởi: ${entry.actorName}` : ''}
                           </div>
                         </div>
                       </div>
@@ -612,97 +574,74 @@ export const CustomerOrdersPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Order Items + Review Trigger (UC-53) */}
+              {/* Order Items + Review Trigger */}
+              <div className="divide-y divide-zinc-100 border border-zinc-200/70 rounded-2xl overflow-hidden">
+                {activeOrder.items.map((item) => {
+                  const existingReview = reviews.find(
+                    (r) =>
+                      r.orderId === activeOrder.id &&
+                      r.productId === item.productId &&
+                      r.userId === currentUser.id
+                  );
+
+                  return (
+                    <div
+                      key={item.productId}
+                      className="p-3.5 bg-white flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src={item.productImage}
+                          alt={item.productName}
+                          className="w-12 h-12 rounded-xl object-contain p-1 bg-white border border-zinc-200/60 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <Link
+                            to={`/product/${item.productId}`}
+                            className="text-[13px] font-bold text-zinc-900 hover:text-blue-600 line-clamp-1"
+                          >
+                            {item.productName}
+                          </Link>
+                          <div className="text-[12px] text-zinc-500 mt-0.5">
+                            {formatVND(item.priceAtOrder)} × {item.quantity}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 ml-auto">
+                        <div className="text-right">
+                          <div className="text-[13px] font-bold text-zinc-900">
+                            {formatVND(item.priceAtOrder * item.quantity)}
+                          </div>
+                        </div>
+
+                        {activeOrder.status === 'HoanThanh' && (
+                          <button
+                            type="button"
+                            onClick={() => openReviewModal(activeOrder.id, item)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#f4f4f5] hover:bg-zinc-900 hover:text-white text-zinc-800 text-[12px] font-medium transition-colors"
+                          >
+                            <Star className="w-3.5 h-3.5" />
+                            <span>
+                              {existingReview ? 'Sửa đánh giá' : 'Đánh giá'}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Payment & Shipping Summary (Stacked) */}
               <div className="space-y-3">
-                <div className="text-[12px] font-bold uppercase tracking-wider text-zinc-400">
-                  Sản phẩm trong đơn ({activeOrder.items.length})
-                </div>
-
-                <div className="divide-y divide-zinc-100 border border-zinc-200/70 rounded-2xl overflow-hidden">
-                  {activeOrder.items.map((item) => {
-                    const existingReview = reviews.find(
-                      (r) =>
-                        r.orderId === activeOrder.id &&
-                        r.productId === item.productId &&
-                        r.userId === currentUser.id
-                    );
-
-                    return (
-                      <div
-                        key={item.productId}
-                        className="p-3.5 bg-white flex flex-wrap items-center justify-between gap-3"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <img
-                            src={item.productImage}
-                            alt={item.productName}
-                            className="w-14 h-14 rounded-xl object-cover bg-zinc-100 border border-zinc-200/60 shrink-0"
-                          />
-                          <div className="min-w-0">
-                            <Link
-                              to={`/product/${item.productId}`}
-                              className="text-[13px] font-bold text-zinc-900 hover:text-blue-600 line-clamp-1"
-                            >
-                              {item.productName}
-                            </Link>
-                            <div className="text-[12px] text-zinc-500 mt-0.5">
-                              Đơn giá lúc đặt: {formatVND(item.priceAtOrder)} × {item.quantity}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-3 ml-auto">
-                          <div className="text-right">
-                            <div className="text-[13px] font-bold text-zinc-900">
-                              {formatVND(item.priceAtOrder * item.quantity)}
-                            </div>
-                          </div>
-
-                          {activeOrder.status === 'HoanThanh' && (
-                            <button
-                              type="button"
-                              onClick={() => openReviewModal(activeOrder.id, item)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#f4f4f5] hover:bg-zinc-900 hover:text-white text-zinc-800 text-[12px] font-medium transition-colors"
-                            >
-                              <Star className="w-3.5 h-3.5" />
-                              <span>
-                                {existingReview ? 'Sửa đánh giá' : 'Đánh giá'}
-                              </span>
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Shipping & Payment Summary */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="p-4 rounded-2xl bg-[#f8f9fa] border border-zinc-200/60 space-y-1.5 text-[12px]">
-                  <div className="flex items-center gap-1.5 font-bold text-zinc-900">
-                    <MapPin className="w-3.5 h-3.5 text-zinc-500" />
-                    <span>Địa chỉ nhận hàng</span>
-                  </div>
-                  <div className="font-semibold text-zinc-800">
-                    {activeOrder.shippingAddress.recipientName} •{' '}
-                    {activeOrder.shippingAddress.phone}
-                  </div>
-                  <div className="text-zinc-600 leading-relaxed">
-                    {activeOrder.shippingAddress.detailAddress},{' '}
-                    {activeOrder.shippingAddress.ward},{' '}
-                    {activeOrder.shippingAddress.district},{' '}
-                    {activeOrder.shippingAddress.province}
-                  </div>
-                </div>
-
                 <div className="p-4 rounded-2xl bg-[#f8f9fa] border border-zinc-200/60 space-y-1.5 text-[12px]">
                   <div className="flex items-center gap-1.5 font-bold text-zinc-900">
                     <CreditCard className="w-3.5 h-3.5 text-zinc-500" />
                     <span>Thanh toán & Tổng kết</span>
                   </div>
-                  <div className="flex justify-between text-zinc-600">
-                    <span>Phương thức:</span>
+                  <div className="text-zinc-600">
+                    Phương thức:{' '}
                     <span className="font-semibold text-zinc-900">
                       {PAYMENT_METHOD_LABELS[activeOrder.paymentMethod]}
                     </span>
@@ -717,9 +656,26 @@ export const CustomerOrdersPage: React.FC = () => {
                       <span>-{formatVND(activeOrder.discountAmount)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between pt-1.5 border-t border-zinc-200/80 text-[13px] font-bold text-zinc-900">
+                  <div className="flex justify-between pt-2 border-t border-zinc-200/80 text-[13px] font-bold text-zinc-900">
                     <span>Tổng thanh toán:</span>
                     <span>{formatVND(activeOrder.totalAmount)}</span>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-[#f8f9fa] border border-zinc-200/60 space-y-1.5 text-[12px]">
+                  <div className="flex items-center gap-1.5 font-bold text-zinc-900">
+                    <MapPin className="w-3.5 h-3.5 text-zinc-500" />
+                    <span>Địa chỉ nhận hàng</span>
+                  </div>
+                  <div className="font-semibold text-zinc-800">
+                    {activeOrder.shippingAddress.recipientName} •{' '}
+                    {activeOrder.shippingAddress.phone}
+                  </div>
+                  <div className="text-zinc-600 leading-relaxed">
+                    {activeOrder.shippingAddress.detailAddress},{' '}
+                    {activeOrder.shippingAddress.ward},{' '}
+                    {activeOrder.shippingAddress.district},{' '}
+                    {activeOrder.shippingAddress.province}
                   </div>
                 </div>
               </div>
