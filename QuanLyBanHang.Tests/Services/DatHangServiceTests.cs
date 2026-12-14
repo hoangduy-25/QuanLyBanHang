@@ -139,5 +139,48 @@ namespace QuanLyBanHang.Tests.Services
             bundle.Khos.Verify(r => r.AddBienDong(It.Is<BienDongKho>(b => b.Loai == "XuatBan" && b.SoLuongThayDoi == 2)), Times.Once);
             bundle.Uow.Verify(u => u.CommitTransaction(), Times.Once);
         }
+
+        [Fact]
+        public async Task XacNhanDatHang_ThanhToanTrucTuyenMoPhongThatBai_NemBadRequestVaGiuNguyenGioHang()
+        {
+            // Arrange
+            var bundle = new MockUnitOfWorkBundle();
+            var mockGioHang = new Mock<IGioHangService>();
+            bundle.DiaChis.Setup(r => r.GetByIdAndOwnerAsync(1, 4)).ReturnsAsync(new DiaChiNhanHang
+            {
+                Id = 1,
+                TaiKhoanId = 4,
+                TenNguoiNhan = "Phạm Đức Huy",
+                SoDienThoai = "0912345671",
+                TinhThanh = "Thành phố Hà Nội",
+                QuanHuyen = "Quận Cầu Giấy",
+                PhuongXa = "Phường Dịch Vọng",
+                DiaChiCuThe = "Số 15 Ngõ 68"
+            });
+
+            var sp = new SanPham { Id = 1, Ten = "iPhone 16 Pro Max", GiaBan = 32990000m, HienThi = true, IsDeleted = false };
+            var ct = new ChiTietGioHang { GioHangId = 1, SanPhamId = 1, SoLuong = 1, SanPham = sp };
+            bundle.GioHangs.Setup(r => r.GetByTaiKhoanIdWithDetailsAsync(4)).ReturnsAsync(new GioHang
+            {
+                Id = 1,
+                TaiKhoanId = 4,
+                ChiTietGioHangs = new List<ChiTietGioHang> { ct }
+            });
+
+            var service = new DatHangService(bundle.Uow.Object, mockGioHang.Object);
+
+            // Act & Assert
+            var ex = await Assert.ThrowsAsync<BadRequestException>(() =>
+                service.XacNhanDatHangAsync(4, new XacNhanDatHangRequest
+                {
+                    DiaChiId = 1,
+                    PhuongThucThanhToan = PhuongThucThanhToan.ChuyenKhoan.ToString(),
+                    MoPhongThanhToanThanhCong = false
+                }));
+
+            Assert.Contains("thất bại", ex.Message);
+            bundle.DonHangs.Verify(r => r.Add(It.IsAny<DonHang>()), Times.Never);
+            bundle.GioHangs.Verify(r => r.RemoveChiTiet(It.IsAny<ChiTietGioHang>()), Times.Never);
+        }
     }
 }

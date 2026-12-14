@@ -28,8 +28,10 @@ import {
   MaGiamGiaResponseDto,
   NhapTangKhoRequestDto,
   PagedResult,
+  PermissionItemDto,
   PhanHoiDanhGiaResponseDto,
   QuenMatKhauRequestDto,
+  RoleWithPermissionsDto,
   SanPhamBanChayDto,
   SanPhamChiTietResponseDto,
   SanPhamListItemResponseDto,
@@ -44,6 +46,7 @@ import {
   TaoSuaMaGiamGiaRequestDto,
   ThichDanhGiaResponseDto,
   TonKhoResponseDto,
+  UserAccessInfoDto,
   XacNhanDatHangRequestDto,
   XacNhanDatHangResponseDto,
   YeuThichItemResponseDto,
@@ -517,4 +520,28 @@ export const reportApi = {
 
 export const uploadApi = {
   uploadImage: apiUploadImage,
+};
+
+export const rbacApi = {
+  getMyAccess: () =>
+    apiRequest<UserAccessInfoDto>('/api/phan-quyen/toi', {
+      method: 'GET',
+      skipAuthRedirect: true,
+    }),
+
+  getRoles: () =>
+    apiRequest<RoleWithPermissionsDto[]>('/api/phan-quyen/roles', {
+      method: 'GET',
+    }),
+
+  getPermissions: () =>
+    apiRequest<PermissionItemDto[]>('/api/phan-quyen/permissions', {
+      method: 'GET',
+    }),
+
+  updateRolePermissions: (roleId: number, permissions: string[]) =>
+    apiRequest<RoleWithPermissionsDto>(`/api/phan-quyen/roles/${roleId}/permissions`, {
+      method: 'PUT',
+      body: { permissions },
+    }),
 };

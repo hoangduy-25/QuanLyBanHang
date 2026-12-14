@@ -31,6 +31,7 @@ import {
   inventoryApi,
   orderApi,
   productApi,
+  rbacApi,
   reviewApi,
   voucherApi,
 } from '../services/hcshopApi';
@@ -65,6 +66,9 @@ interface AppContextType {
   isBootstrapping: boolean;
   apiConnectionError: string | null;
   currentUser: User | null;
+  currentPermissions: string[];
+  hasPermission: (permissionCode: string) => boolean;
+  refreshMyPermissions: () => Promise<void>;
   users: User[];
   accountLockHistories: AccountLockHistory[];
   categories: Category[];
@@ -300,6 +304,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isBootstrapping, setIsBootstrapping] = useState(true);
   const [apiConnectionError, setApiConnectionError] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [currentPermissions, setCurrentPermissions] = useState<string[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [accountLockHistories, setAccountLockHistories] = useState<AccountLockHistory[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -327,6 +332,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const clearSessionState = useCallback(() => {
     clearAccessToken();
     setCurrentUser(null);
+    setCurrentPermissions([]);
     setUsers([]);
     setAccountLockHistories([]);
     setStockHistories([]);
@@ -430,8 +436,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, []);
 
+  const refreshMyPermissions = useCallback(async () => {
+    if (!getAccessToken()) {
+      setCurrentPermissions([]);
+      return;
+    }
+    const accessRes = await rbacApi.getMyAccess();
+    if (accessRes.ok && accessRes.data) {
+      setCurrentPermissions(accessRes.data.permissions || []);
+    }
+  }, []);
+
+  const hasPermission = useCallback(
+    (permissionCode: string): boolean => {
+      if (!currentUser) return false;
+      if (currentPermissions.length > 0) {
+        return currentPermissions.some(
+          (p) => p.toLowerCase() === permissionCode.toLowerCase()
+        );
+      }
+      if (currentUser.role === 'QuanLy') return true;
+      if (currentUser.role === 'NhanVien') {
+        return [
+          'orders.view',
+          'orders.cancel',
+          'orders.confirm',
+          'orders.update_status',
+          'reviews.like',
+          'reviews.reply',
+        ].includes(permissionCode);
+      }
+      return false;
+    },
+    [currentPermissions, currentUser]
+  );
+
   const hydrateRoleData = useCallback(
     async (user: User) => {
+      await refreshMyPermissions();
       if (user.role === 'KhachHang') {
         const [addrRes, cartRes, wishRes] = await Promise.all([
           addressApi.list(),
@@ -462,7 +504,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       }
     },
-    [hydrateInventoryForManager, hydrateOrdersWithDetails]
+    [hydrateInventoryForManager, hydrateOrdersWithDetails, refreshMyPermissions]
   );
 
   const refreshAllData = useCallback(async () => {
@@ -794,6 +836,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
 
     setAccessToken(res.data.accessToken, res.data.expiresAt);
+    if (res.data.permissions) {
+      setCurrentPermissions(res.data.permissions);
+    }
 
     let loggedInUser: User = {
       id: String(res.data.taiKhoanId),
@@ -923,6 +968,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
     if (res.ok && res.data?.accessToken) {
       setAccessToken(res.data.accessToken, res.data.expiresAt);
+    if (res.data.permissions) {
+      setCurrentPermissions(res.data.permissions);
+    }
     }
     return { ok: res.ok, message: res.message };
   };
@@ -1484,6 +1532,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isBootstrapping,
         apiConnectionError,
         currentUser,
+        currentPermissions,
+        hasPermission,
+        refreshMyPermissions,
         users,
         accountLockHistories,
         categories,

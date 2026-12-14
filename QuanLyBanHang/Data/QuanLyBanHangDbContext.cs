@@ -10,13 +10,13 @@ namespace QuanLyBanHang.Data
 {
     /// <summary>
     /// DbContext kết nối SQL Server bằng Entity Framework 6 (LINQ to Entities).
-    /// Ánh xạ 100% với 17 bảng trong database_dong_nhat_v2.sql.
+    /// Ánh xạ 21 bảng: 17 bảng nghiệp vụ trong SQL_QuanLyBanHang_DuLieuMau.sql + 4 bảng RBAC trong RBAC_Migration.sql.
     /// </summary>
     public class QuanLyBanHangDbContext : DbContext
     {
         static QuanLyBanHangDbContext()
         {
-            // Dùng trực tiếp CSDL đã tạo bằng script database_dong_nhat_v2.sql,
+            // Dùng trực tiếp CSDL đã tạo bằng SQL_QuanLyBanHang_DuLieuMau.sql & RBAC_Migration.sql,
             // không tự động drop/tạo bảng hay kiểm tra bảng __MigrationHistory.
             Database.SetInitializer<QuanLyBanHangDbContext>(null);
         }
@@ -28,7 +28,7 @@ namespace QuanLyBanHang.Data
             Configuration.ProxyCreationEnabled = false;
         }
 
-        // 17 DbSets tương ứng 17 bảng trong SQL Server
+        // 21 DbSets tương ứng 17 bảng nghiệp vụ + 4 bảng RBAC trong SQL Server
         public DbSet<TaiKhoan> TaiKhoans { get; set; }
         public DbSet<LichSuKhoaTaiKhoan> LichSuKhoaTaiKhoans { get; set; }
         public DbSet<DiaChiNhanHang> DiaChiNhanHangs { get; set; }
@@ -58,7 +58,7 @@ namespace QuanLyBanHang.Data
             // Không tự động chuyển tên bảng sang số nhiều tiếng Anh
             modelBuilder.Conventions.Remove<PluralizingTableNameConvention>();
 
-            // Đăng ký cấu hình Fluent API cho toàn bộ 17 bảng
+            // Đăng ký cấu hình Fluent API cho toàn bộ 21 bảng (17 bảng nghiệp vụ + 4 bảng RBAC)
             modelBuilder.Configurations.Add(new TaiKhoanConfiguration());
             modelBuilder.Configurations.Add(new LichSuKhoaTaiKhoanConfiguration());
             modelBuilder.Configurations.Add(new DiaChiNhanHangConfiguration());

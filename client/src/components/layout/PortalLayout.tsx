@@ -7,18 +7,19 @@ import {
   LogOut,
   MessageSquare,
   Package,
+  ShieldCheck,
   Store,
   TicketPercent,
   Users,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { UserRole } from '../../types/domain';
 import { LoadingSpinner } from '../common/StateFeedback';
 
 export const PortalLayout: React.FC = () => {
   const {
     isBootstrapping,
     currentUser,
+    hasPermission,
     orders,
     products,
     reviews,
@@ -38,16 +39,81 @@ export const PortalLayout: React.FC = () => {
   const isStaffOrAdmin =
     currentUser?.role === 'NhanVien' || currentUser?.role === 'QuanLy';
 
-  // Redirect NhanVien away from Admin-only routes
+  const navItems: {
+    to: string;
+    end?: boolean;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: string;
+    isNew?: boolean;
+    requiredPermissions: string[];
+  }[] = [
+    {
+      to: '/portal',
+      end: true,
+      label: 'Tổng quan',
+      icon: BarChart3,
+      requiredPermissions: ['reports.view'],
+    },
+    {
+      to: '/portal/orders',
+      label: 'Đơn hàng',
+      icon: ClipboardList,
+      badge: pendingOrdersCount > 0 ? String(pendingOrdersCount) : undefined,
+      requiredPermissions: ['orders.view'],
+    },
+    {
+      to: '/portal/inventory',
+      label: 'Kho hàng',
+      icon: Boxes,
+      badge: lowStockCount > 0 ? String(lowStockCount) : undefined,
+      requiredPermissions: ['inventory.view'],
+    },
+    {
+      to: '/portal/products',
+      label: 'Sản phẩm',
+      icon: Package,
+      requiredPermissions: ['products.create', 'products.edit', 'products.visibility', 'categories.manage'],
+    },
+    {
+      to: '/portal/vouchers',
+      label: 'Khuyến mãi',
+      icon: TicketPercent,
+      requiredPermissions: ['vouchers.create', 'vouchers.edit'],
+    },
+    {
+      to: '/portal/reviews',
+      label: 'Đánh giá',
+      icon: MessageSquare,
+      badge: unansweredReviewsCount > 0 ? String(unansweredReviewsCount) : undefined,
+      requiredPermissions: ['reviews.reply'],
+    },
+    {
+      to: '/portal/accounts',
+      label: 'Tài khoản',
+      icon: Users,
+      requiredPermissions: ['accounts.view'],
+    },
+    {
+      to: '/portal/rbac',
+      label: 'Phân quyền',
+      icon: ShieldCheck,
+      isNew: true,
+      requiredPermissions: ['rbac.manage'],
+    },
+  ];
+
+  // Redirect nếu vai trò/quyền hiện tại không được phép truy cập route portal đang mở
   useEffect(() => {
-    if (currentUser?.role === 'NhanVien') {
-      const path = location.pathname.replace(/\/+$/, '');
-      const allowedStaffPaths = ['/portal/orders', '/portal/reviews'];
-      if (!allowedStaffPaths.includes(path)) {
-        navigate('/portal/orders', { replace: true });
-      }
+    if (!isStaffOrAdmin) return;
+    const path = location.pathname.replace(/\/+$/, '');
+    const allowedPaths = navItems
+      .filter((item) => item.requiredPermissions.some((p) => hasPermission(p)))
+      .map((item) => item.to);
+    if (allowedPaths.length > 0 && !allowedPaths.includes(path)) {
+      navigate(allowedPaths[0], { replace: true });
     }
-  }, [currentUser?.role, location.pathname, navigate]);
+  }, [isStaffOrAdmin, location.pathname, hasPermission, navigate]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -58,63 +124,6 @@ export const PortalLayout: React.FC = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  const navItems: {
-    to: string;
-    end?: boolean;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-    badge?: string;
-    isNew?: boolean;
-    roles: UserRole[];
-  }[] = [
-    {
-      to: '/portal',
-      end: true,
-      label: 'Tổng quan',
-      icon: BarChart3,
-      roles: ['QuanLy'],
-    },
-    {
-      to: '/portal/orders',
-      label: 'Đơn hàng',
-      icon: ClipboardList,
-      badge: pendingOrdersCount > 0 ? String(pendingOrdersCount) : undefined,
-      roles: ['QuanLy', 'NhanVien'],
-    },
-    {
-      to: '/portal/inventory',
-      label: 'Kho hàng',
-      icon: Boxes,
-      badge: lowStockCount > 0 ? String(lowStockCount) : undefined,
-      roles: ['QuanLy'],
-    },
-    {
-      to: '/portal/products',
-      label: 'Sản phẩm',
-      icon: Package,
-      roles: ['QuanLy'],
-    },
-    {
-      to: '/portal/vouchers',
-      label: 'Khuyến mãi',
-      icon: TicketPercent,
-      roles: ['QuanLy'],
-    },
-    {
-      to: '/portal/reviews',
-      label: 'Đánh giá',
-      icon: MessageSquare,
-      badge: unansweredReviewsCount > 0 ? String(unansweredReviewsCount) : undefined,
-      roles: ['QuanLy', 'NhanVien'],
-    },
-    {
-      to: '/portal/accounts',
-      label: 'Tài khoản',
-      icon: Users,
-      roles: ['QuanLy'],
-    },
-  ];
 
   if (isBootstrapping) {
     return (
@@ -189,7 +198,7 @@ export const PortalLayout: React.FC = () => {
           {/* Navigation Links */}
           <nav className="space-y-1">
             {navItems
-              .filter((item) => item.roles.includes(currentUser.role))
+              .filter((item) => item.requiredPermissions.some((p) => hasPermission(p)))
               .map((item) => {
                 const Icon = item.icon;
                 return (

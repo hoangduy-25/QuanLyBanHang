@@ -59,6 +59,11 @@ const AccountManagementPage = lazy(() =>
     default: m.AccountManagementPage,
   }))
 );
+const RbacManagementPage = lazy(() =>
+  import('./pages/portal/RbacManagementPage').then((m) => ({
+    default: m.RbacManagementPage,
+  }))
+);
 
 export const App: React.FC = () => {
   return (
@@ -91,6 +96,7 @@ export const App: React.FC = () => {
                 <Route path="vouchers" element={<VoucherManagementPage />} />
                 <Route path="reviews" element={<ReviewModerationPage />} />
                 <Route path="accounts" element={<AccountManagementPage />} />
+                <Route path="rbac" element={<RbacManagementPage />} />
               </Route>
             </Routes>
           </Suspense>
