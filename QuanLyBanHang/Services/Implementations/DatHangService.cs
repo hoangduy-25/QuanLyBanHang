@@ -149,6 +149,13 @@ namespace QuanLyBanHang.Services.Implementations
             if (gh == null || gh.ChiTietGioHangs == null || !gh.ChiTietGioHangs.Any())
                 throw new BadRequestException("Giỏ hàng trống, không thể đặt hàng.");
 
+            // UC-37 6a: Mô phỏng thanh toán trực tuyến thất bại -> không tạo đơn, giữ nguyên giỏ hàng
+            if (request.PhuongThucThanhToan != PhuongThucThanhToan.KhiNhanHang.ToString()
+                && request.MoPhongThanhToanThanhCong == false)
+            {
+                throw new BadRequestException("Thanh toán trực tuyến mô phỏng thất bại. Đơn hàng chưa được tạo, vui lòng thử lại hoặc chọn phương thức thanh toán khác.");
+            }
+
             _uow.BeginTransaction();
             try
             {

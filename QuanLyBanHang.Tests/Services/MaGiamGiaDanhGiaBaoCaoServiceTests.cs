@@ -60,12 +60,14 @@ namespace QuanLyBanHang.Tests.Services
             // Arrange
             var bundle = new MockUnitOfWorkBundle();
             var phanHoi = new PhanHoiDanhGia { Id = 10, DanhGiaId = 5, IsDeleted = false };
+            var thich = new ThichDanhGia { TaiKhoanId = 6, DanhGiaId = 5 };
             var dg = new DanhGia
             {
                 Id = 5,
                 TaiKhoanId = 4,
                 IsDeleted = false,
-                PhanHoiDanhGias = new List<PhanHoiDanhGia> { phanHoi }
+                PhanHoiDanhGias = new List<PhanHoiDanhGia> { phanHoi },
+                ThichDanhGias = new List<ThichDanhGia> { thich }
             };
             bundle.DanhGias.Setup(r => r.GetActiveDetailByIdAsync(5)).ReturnsAsync(dg);
             var service = new DanhGiaService(bundle.Uow.Object);
@@ -76,6 +78,7 @@ namespace QuanLyBanHang.Tests.Services
             // Assert
             Assert.True(dg.IsDeleted);
             Assert.True(phanHoi.IsDeleted);
+            bundle.DanhGias.Verify(r => r.RemoveThich(thich), Times.Once);
             bundle.Uow.Verify(u => u.SaveChangesAsync(), Times.Once);
         }
 

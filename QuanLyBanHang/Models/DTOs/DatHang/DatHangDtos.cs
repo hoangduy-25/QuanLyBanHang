@@ -87,6 +87,12 @@ namespace QuanLyBanHang.Models.DTOs.DatHang
         [Required(ErrorMessage = "Vui lòng chọn phương thức thanh toán.")]
         [RegularExpression(@"^(KhiNhanHang|ChuyenKhoan|ViDienTu)$", ErrorMessage = "Phương thức thanh toán không hợp lệ.")]
         public string PhuongThucThanhToan { get; set; }
+
+        /// <summary>
+        /// Cờ mô phỏng kết quả cổng thanh toán trực tuyến (ChuyenKhoan / ViDienTu) theo UC-37 6a.
+        /// Mặc định null/true là thanh toán thành công; đặt false để mô phỏng thanh toán thất bại.
+        /// </summary>
+        public bool? MoPhongThanhToanThanhCong { get; set; }
     }
 
     public class XacNhanDatHangResponse

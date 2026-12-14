@@ -175,6 +175,14 @@ namespace QuanLyBanHang.Services.Implementations
                 }
             }
 
+            if (dg.ThichDanhGias != null && dg.ThichDanhGias.Any())
+            {
+                foreach (var th in dg.ThichDanhGias.ToList())
+                {
+                    _uow.DanhGias.RemoveThich(th);
+                }
+            }
+
             await _uow.SaveChangesAsync();
         }
 

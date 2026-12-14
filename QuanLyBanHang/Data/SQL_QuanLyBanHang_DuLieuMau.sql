@@ -497,8 +497,8 @@ BEGIN TRY
     (1, 'SP002', N'Samsung Galaxy S25 Ultra 256GB',   N'Camera 200MP, bút S-Pen tích hợp, Galaxy AI',        N'/images/products/samsung-s25-ultra.jpg',     29990000, 25000000, 1, 0, DATEADD(DAY, -55, @Now)),
     (2, 'SP003', N'MacBook Air 13 inch M3 16GB/512GB',N'Siêu mỏng nhẹ, pin 18 tiếng, màn hình Liquid Retina',N'/images/products/macbook-air-m3.jpg',        28500000, 24500000, 1, 0, DATEADD(DAY, -50, @Now)),
     (2, 'SP004', N'Lenovo ThinkPad X1 Carbon Gen 12', N'Intel Core Ultra 7, RAM 16GB, chuẩn bền quân đội',   N'/images/products/thinkpad-x1-carbon.jpg',    35000000, 30000000, 1, 0, DATEADD(DAY, -45, @Now)),
-    (3, 'SP005', N'AirPods 4 chống ồn chủ động ANC',  N'Chip H2, chống ồn chủ động, hộp sạc USB-C',          N'/images/products/airpods-4-anc.jpg',          4500000,  3600000, 1, 0, DATEADD(DAY, -40, @Now)),
-    (4, 'SP006', N'Chuột Logitech MX Master 3S',      N'Cảm biến 8000 DPI, cuộn điện từ MagSpeed, click êm', N'/images/products/logitech-mx-master-3s.jpg',  2400000,  1900000, 1, 0, DATEADD(DAY, -35, @Now)),
+    (3, 'SP005', N'AirPods 4 chống ồn chủ động ANC',  N'Chip H2, chống ồn chủ động, hộp sạc USB-C',          N'/images/products/airpods-4-anc.png',          4500000,  3600000, 1, 0, DATEADD(DAY, -40, @Now)),
+    (4, 'SP006', N'Chuột Logitech MX Master 3S',      N'Cảm biến 8000 DPI, cuộn điện từ MagSpeed, click êm', N'/images/products/logitech-mx-master-3s.webp', 2400000,  1900000, 1, 0, DATEADD(DAY, -35, @Now)),
     (4, 'SP007', N'Củ sạc nhanh Anker GaN 65W 3 cổng',N'Công nghệ GaN II nhỏ gọn, hỗ trợ PD 3.0 sạc laptop', N'/images/products/anker-gan-65w.jpg',           950000,   650000, 1, 0, DATEADD(DAY, -30, @Now)),
     (1, 'SP008', N'iPhone 11 64GB (Ngừng sản xuất)',  N'Sản phẩm đã ngừng kinh doanh',                       NULL,                                          10000000,  8000000, 0, 1, DATEADD(DAY, -80, @Now));
 

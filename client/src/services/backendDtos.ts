@@ -51,7 +51,31 @@ export interface DangNhapResponseDto {
   hoTen: string;
   email: string;
   vaiTro: UserRole;
+  roles?: string[];
+  permissions?: string[];
   redirectUrl: string;
+}
+
+// ============================================================================
+// Phân quyền RBAC động
+// ============================================================================
+export interface UserAccessInfoDto {
+  taiKhoanId: number;
+  roles: string[];
+  permissions: string[];
+}
+
+export interface RoleWithPermissionsDto {
+  id: number;
+  name: string;
+  description?: string | null;
+  permissions: string[];
+}
+
+export interface PermissionItemDto {
+  id: number;
+  code: string;
+  description?: string | null;
 }
 
 export interface CauHoiBaoMatResponseDto {

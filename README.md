@@ -9,10 +9,10 @@ Hệ thống Quản lý Bán hàng Full-Stack (**ASP.NET Web API 2 / .NET Framew
 
 ## 1. Kiến trúc & Thư mục chính
 
-- `QuanLyBanHang/` — Backend ASP.NET Web API 2 (.NET Framework 4.7.2), kết nối SQL Server qua ADO.NET, xác thực JWT + RBAC (`Infrastructure/Auth/`, `Services/Implementations/RbacAuthorizationService.cs`), đồng thời phục vụ SPA đã build tại `QuanLyBanHang/ClientApp/`.
-- `client/` — Frontend React + TypeScript + Vite (`npm run build`, `npm run build:aspnet`), kèm `Dockerfile` & `nginx.conf` để đóng gói container.
+- `QuanLyBanHang/` — Backend ASP.NET Web API 2 (.NET Framework 4.7.2), kết nối SQL Server qua **Entity Framework 6 (Code-First ánh xạ CSDL hiện có, kết hợp `Database.SqlQuery` cho `fn_BaoCaoTongQuan`)**, xác thực JWT + RBAC (`Infrastructure/Auth/`, `Services/Implementations/RbacAuthorizationService.cs`, `Controllers/Api/PhanQuyenController.cs`), đồng thời phục vụ SPA đã build tại `QuanLyBanHang/ClientApp/`.
+- `client/` — Frontend React + TypeScript + Vite (`npm run build`, `npm run build:aspnet`), gồm giao diện khách hàng (`Storefront`) và cổng quản trị (`Portal`, bao gồm trang phân quyền RBAC `/portal/rbac`), kèm `Dockerfile` & `nginx.conf` để đóng gói container.
 - `QuanLyBanHang.Tests/` — Bộ kiểm thử tự động bằng xUnit (Unit Test, Service Test, HttpPipeline Integration Test & RBAC Test).
-- `QuanLyBanHang/Data/` — Script khởi tạo cơ sở dữ liệu mẫu (`SQL_QuanLyBanHang_DuLieuMau.sql`) và migration RBAC (`RBAC_Migration.sql`).
+- `QuanLyBanHang/Data/` — Script khởi tạo cơ sở dữ liệu mẫu (`SQL_QuanLyBanHang_DuLieuMau.sql`), cập nhật mật khẩu mẫu PBKDF2 (`CapNhat_MatKhau_Mau.sql`) và migration RBAC (`RBAC_Migration.sql`).
 - `Postman/` — Bộ Postman Collection & Environment (`QuanLyBanHang.postman_collection.json`, `QuanLyBanHang.Local.postman_environment.json`) cho API Integration Test.
 - `.github/workflows/` — Pipeline CI/CD (`ci.yml`, `cd.yml`).
 
@@ -29,7 +29,7 @@ Kích hoạt khi `push` lên `main`, `develop`, `feat/**` hoặc khi mở `pull_
 ### Continuous Deployment ([`.github/workflows/cd.yml`](.github/workflows/cd.yml))
 Kích hoạt khi `push` vào `main` (hoặc chạy tay qua `workflow_dispatch`):
 1. **`ci-frontend-verify` & `ci-backend-verify`**: Cổng kiểm tra bắt buộc (Quality Gate) trước khi đóng gói/deploy.
-2. **`package-release-artifact` (`needs: [ci-frontend-verify, ci-backend-verify]`)**: Build SPA vào `QuanLyBanHang/ClientApp`, publish Web API Release bằng MSBuild và lưu artifact `QuanLyBanHang-Release`.
+2. **`package-release-artifact` (`needs: [ci-frontend-verify, ci-backend-verify]`)**: Build SPA vào `QuanLyBanHang/ClientApp`, publish Web API Release bằng MSBuild, gộp `ClientApp/` vào gói publish và lưu artifact `QuanLyBanHang-Release`.
 3. **`build-and-push-docker`**: Build Docker image từ `./client/Dockerfile`, đẩy lên **GitHub Container Registry (`ghcr.io`)** bằng `GITHUB_TOKEN`, và tùy chọn đẩy lên **Docker Hub** nếu đã cấu hình Secrets.
 4. **`deploy-github-pages` *(tùy chọn)***: Chạy khi Repository Variable `ENABLE_GITHUB_PAGES=true`.
 5. **`deploy-server-ssh` *(tùy chọn)***: Tự động deploy container qua SSH khi Repository Variable `ENABLE_SSH_DEPLOY=true` và đã cấu hình đủ Secrets (`SERVER_HOST`, `SERVER_USER`, `SERVER_SSH_KEY`).
@@ -64,7 +64,8 @@ Vào **Settings → Secrets and variables → Actions**:
 ### Database & RBAC Migration
 1. Mở SQL Server Management Studio (SSMS) kết nối tới `.\SQLEXPRESS`.
 2. Chạy script khởi tạo dữ liệu mẫu: `QuanLyBanHang/Data/SQL_QuanLyBanHang_DuLieuMau.sql`.
-3. Chạy script phân quyền RBAC: `QuanLyBanHang/Data/RBAC_Migration.sql` để tạo bảng `Roles`, `Permissions`, `RolePermissions`, `UserRoles` và seed dữ liệu mặc định.
+3. Chạy script cập nhật mật khẩu mẫu PBKDF2: `QuanLyBanHang/Data/CapNhat_MatKhau_Mau.sql` (để đăng nhập bằng `Admin@123` / `User@123`).
+4. Chạy script phân quyền RBAC: `QuanLyBanHang/Data/RBAC_Migration.sql` để tạo bảng `Roles`, `Permissions`, `RolePermissions`, `UserRoles` và seed dữ liệu mặc định.
 
 ### Frontend (`client/`)
 ```bash

@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 namespace QuanLyBanHang.Models.DTOs.Common
 {
     /// <summary>
-    /// Định dạng phản hồi thống nhất cho toàn bộ 71 RESTful API.
+    /// Định dạng phản hồi thống nhất cho toàn bộ RESTful API của hệ thống.
     /// </summary>
     public class ApiResponse<T>
     {

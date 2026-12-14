@@ -88,6 +88,13 @@ jobs:
           nuget restore QuanLyBanHang/packages.config -PackagesDirectory packages
           msbuild QuanLyBanHang/QuanLyBanHang.csproj /t:Build /p:Configuration=Release /p:DeployOnBuild=true /p:DeployDefaultTarget=WebPublish /p:WebPublishMethod=FileSystem /p:publishUrl="${{ github.workspace }}/publish" /p:UseSharedCompilation=false /v:minimal
 
+      - name: Đóng gói ClientApp SPA vào thư mục Publish
+        shell: pwsh
+        run: |
+          $target = "${{ github.workspace }}/publish/ClientApp"
+          if (Test-Path $target) { Remove-Item $target -Recurse -Force }
+          Copy-Item -Path "QuanLyBanHang/ClientApp" -Destination $target -Recurse -Force
+
       - name: Upload Release Artifact
         uses: actions/upload-artifact@v4
         with:
