@@ -98,7 +98,6 @@ export const PortalLayout: React.FC = () => {
       to: '/portal/rbac',
       label: 'Phân quyền',
       icon: ShieldCheck,
-      isNew: true,
       requiredPermissions: ['rbac.manage'],
     },
   ];

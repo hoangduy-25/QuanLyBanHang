@@ -323,14 +323,9 @@ export const CatalogManagementPage: React.FC = () => {
     <div className="space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
-            Sản phẩm & Danh mục
-          </h1>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Quản lý danh mục hàng hóa, thông tin giá bán và trạng thái hiển thị trên cửa hàng
-          </p>
-        </div>
+        <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
+          Sản phẩm & Danh mục
+        </h1>
 
         <button
           type="button"

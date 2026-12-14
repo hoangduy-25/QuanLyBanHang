@@ -319,14 +319,9 @@ export const InventoryManagementPage: React.FC = () => {
     <div className="space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
-            Quản lý kho hàng
-          </h1>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Theo dõi tồn kho thực tế, lập phiếu nhập/xuất điều chỉnh và tra cứu sổ cái biến động
-          </p>
-        </div>
+        <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
+          Quản lý kho hàng
+        </h1>
 
         <div className="flex items-center gap-2">
           <button

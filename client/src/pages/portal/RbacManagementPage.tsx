@@ -199,7 +199,7 @@ export const RbacManagementPage: React.FC = () => {
         <ShieldCheck className="w-8 h-8 text-rose-500 mx-auto" />
         <h2 className="text-sm font-bold text-zinc-900">Không có quyền truy cập</h2>
         <p className="text-xs text-zinc-500">
-          Chức năng quản trị RBAC yêu cầu quyền <code>rbac.manage</code>.
+          Bạn không có quyền truy cập trang phân quyền.
         </p>
       </div>
     );
@@ -208,7 +208,7 @@ export const RbacManagementPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="py-16">
-        <LoadingSpinner message="Đang tải ma trận vai trò và quyền hạn RBAC..." />
+        <LoadingSpinner message="Đang tải danh sách vai trò và quyền hạn..." />
       </div>
     );
   }
@@ -217,14 +217,9 @@ export const RbacManagementPage: React.FC = () => {
     <div className="space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
-            Phân quyền động (RBAC)
-          </h1>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Quản lý ma trận vai trò và mã quyền theo chuẩn <code>tainguyen.hanhdong</code> trong CSDL
-          </p>
-        </div>
+        <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
+          Phân quyền vai trò
+        </h1>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="px-3 py-1.5 rounded-full bg-white border border-zinc-200/80 text-zinc-700 font-medium">
@@ -467,7 +462,7 @@ export const RbacManagementPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <KeyRound className="w-4 h-4 text-zinc-500" />
             <h2 className="text-xs font-bold text-zinc-900">
-              Quyền hiệu lực của phiên hiện tại (<code>GET /api/phan-quyen/toi</code>)
+              Quyền hiện tại của tài khoản
             </h2>
           </div>
           <span className="text-[11px] text-zinc-500">

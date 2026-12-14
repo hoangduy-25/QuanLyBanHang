@@ -146,14 +146,9 @@ export const ReviewModerationPage: React.FC = () => {
     <div className="space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
-            Đánh giá khách hàng
-          </h1>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Tiếp nhận ý kiến, phản hồi khách hàng và kiểm duyệt nội dung nhận xét
-          </p>
-        </div>
+        <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
+          Đánh giá khách hàng
+        </h1>
 
         <div className="flex items-center gap-2 text-xs">
           <span className="px-3 py-1.5 rounded-full bg-white border border-zinc-200/80 text-zinc-700 font-medium">

@@ -217,14 +217,9 @@ export const VoucherManagementPage: React.FC = () => {
     <div className="space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
-            Chương trình Khuyến mãi
-          </h1>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Thiết lập mã giảm giá, cấu hình hạn mức áp dụng và theo dõi lượt sử dụng thực tế
-          </p>
-        </div>
+        <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
+          Chương trình Khuyến mãi
+        </h1>
 
         <button
           type="button"
@@ -335,81 +330,78 @@ export const VoucherManagementPage: React.FC = () => {
             Math.round((voucher.usedCount / voucher.usageLimit) * 100)
           );
 
+          const conditionSummary =
+            voucher.discountType === 'PhanTram' && voucher.maxDiscountAmount
+              ? `tối đa ${formatVND(voucher.maxDiscountAmount)}${
+                  voucher.minOrderValue > 0
+                    ? ` cho đơn từ ${formatVND(voucher.minOrderValue)}`
+                    : ''
+                }`
+              : voucher.minOrderValue > 0
+              ? `cho đơn từ ${formatVND(voucher.minOrderValue)}`
+              : voucher.description;
+
           return (
             <div
               key={voucher.id}
-              className="bg-white rounded-2xl border border-zinc-200/80 p-5 flex flex-col justify-between gap-4"
+              className="bg-white rounded-[22px] border border-zinc-200/80 p-5 flex flex-col justify-between transition-all hover:border-zinc-300"
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 text-white text-xs font-mono font-bold">
-                    <Tag className="w-3.5 h-3.5 text-blue-400" />
-                    {voucher.code}
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-lg font-bold text-zinc-900 leading-snug">
+                      {voucher.discountType === 'PhanTram'
+                        ? `Giảm ${voucher.discountValue}%`
+                        : `Giảm ${formatVND(voucher.discountValue)}`}
+                    </h3>
+                    <p className="text-[13px] text-zinc-500 mt-0.5">
+                      {conditionSummary}
+                    </p>
                   </div>
 
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                      !voucher.isActive
-                        ? 'bg-zinc-100 text-zinc-500'
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-800 text-[11px] font-mono font-semibold">
+                      <Tag className="w-3 h-3 text-zinc-500" />
+                      {voucher.code}
+                    </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                        !voucher.isActive
+                          ? 'bg-zinc-100 text-zinc-500'
+                          : remaining === 0
+                          ? 'bg-amber-50 text-amber-700'
+                          : 'bg-emerald-50 text-emerald-700'
+                      }`}
+                    >
+                      {!voucher.isActive
+                        ? 'Ngừng áp dụng'
                         : remaining === 0
-                        ? 'bg-amber-50 text-amber-700'
-                        : 'bg-emerald-50 text-emerald-700'
-                    }`}
-                  >
-                    {!voucher.isActive
-                      ? 'Ngừng áp dụng'
-                      : remaining === 0
-                      ? 'Hết lượt'
-                      : 'Đang hoạt động'}
+                        ? 'Hết lượt'
+                        : 'Đang hoạt động'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-5 text-[12px] text-zinc-500">
+                  Còn lại:{' '}
+                  <span className="font-semibold text-zinc-900">
+                    {remaining}/{voucher.usageLimit} lượt
                   </span>
                 </div>
-
-                <div>
-                  <div className="text-base font-bold text-zinc-900">
-                    {voucher.discountType === 'PhanTram'
-                      ? `Giảm ${voucher.discountValue}%`
-                      : `Giảm ${formatVND(voucher.discountValue)}`}
-                    {voucher.discountType === 'PhanTram' &&
-                      voucher.maxDiscountAmount && (
-                        <span className="text-xs font-normal text-zinc-500 ml-1.5">
-                          (Tối đa {formatVND(voucher.maxDiscountAmount)})
-                        </span>
-                      )}
-                  </div>
-                  <p className="text-xs text-zinc-500 mt-0.5">
-                    {voucher.description}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 text-xs text-zinc-500 pt-2 border-t border-zinc-100">
-                  <div>
-                    Đơn tối thiểu:{' '}
-                    <span className="font-semibold text-zinc-900">
-                      {formatVND(voucher.minOrderValue)}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    Đã dùng:{' '}
-                    <span className="font-semibold text-zinc-900">
-                      {voucher.usedCount}/{voucher.usageLimit}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden mt-2">
                   <div
-                    className="h-full bg-zinc-900 rounded-full"
+                    className={`h-full bg-zinc-900 rounded-full ${
+                      voucher.usedCount > 0 ? 'min-w-[8px]' : ''
+                    }`}
                     style={{ width: `${usagePercent}%` }}
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1 text-[11px] text-zinc-400">
+              <div className="mt-5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>
-                    {formatDate(voucher.startDate)} → {formatDate(voucher.endDate)}
-                  </span>
+                  <span>HSD: {formatDate(voucher.endDate)}</span>
                 </div>
 
                 <div className="flex items-center gap-1.5">
@@ -417,7 +409,7 @@ export const VoucherManagementPage: React.FC = () => {
                     type="button"
                     onClick={() => setDetailVoucher(voucher)}
                     title="Xem chi tiết & lịch sử sử dụng"
-                    className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700"
+                    className="p-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors"
                   >
                     <Eye className="w-3.5 h-3.5" />
                   </button>
@@ -427,7 +419,7 @@ export const VoucherManagementPage: React.FC = () => {
                       setConfirmAction({ type: 'TOGGLE', voucher })
                     }
                     title={voucher.isActive ? 'Tạm ngừng áp dụng' : 'Kích hoạt lại'}
-                    className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700"
+                    className="p-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors"
                   >
                     <Power className="w-3.5 h-3.5" />
                   </button>
@@ -435,7 +427,7 @@ export const VoucherManagementPage: React.FC = () => {
                     type="button"
                     onClick={() => openEditModal(voucher)}
                     title="Chỉnh sửa"
-                    className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700"
+                    className="p-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
@@ -445,7 +437,7 @@ export const VoucherManagementPage: React.FC = () => {
                       setConfirmAction({ type: 'DELETE', voucher })
                     }
                     title="Xóa mã giảm giá"
-                    className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600"
+                    className="p-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

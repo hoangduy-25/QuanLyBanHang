@@ -219,14 +219,9 @@ export const OrderManagementPage: React.FC = () => {
     <div className="space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
-            Quản lý đơn hàng
-          </h1>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Xác nhận đơn mới, điều phối đóng gói và cập nhật lộ trình giao hàng
-          </p>
-        </div>
+        <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
+          Quản lý đơn hàng
+        </h1>
       </div>
 
       {/* Top KPI Row */}
@@ -242,7 +237,7 @@ export const OrderManagementPage: React.FC = () => {
         </div>
 
         <div className="bg-white rounded-2xl border border-zinc-200/80 p-4">
-          <p className="text-[11px] font-medium text-zinc-400">Đang vận hành</p>
+          <p className="text-[11px] font-medium text-zinc-400">Đang xử lý</p>
           <div className="flex items-baseline justify-between mt-1.5">
             <span className="text-2xl font-bold text-zinc-900">{kpis.processing}</span>
             <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
@@ -478,7 +473,7 @@ export const OrderManagementPage: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-xs text-zinc-500 mt-1">
-                    Khách hàng: <strong>{activeOrder.customerName}</strong> · Đặt lúc{' '}
+                    Khách hàng: <strong>{activeOrder.customerName}</strong> · Thời gian:{' '}
                     {formatDateTime(activeOrder.createdAt)}
                   </p>
                 </div>
@@ -551,7 +546,7 @@ export const OrderManagementPage: React.FC = () => {
                     maxLength={500}
                     value={statusNote}
                     onChange={(e) => setStatusNote(e.target.value)}
-                    placeholder="Ghi chú vận hành khi chuyển trạng thái (tùy chọn)..."
+                    placeholder="Ghi chú khi cập nhật trạng thái (tùy chọn)..."
                     className="flex-1 bg-transparent text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
                   />
                 </div>
@@ -562,7 +557,7 @@ export const OrderManagementPage: React.FC = () => {
                   <RotateCcw className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                   <div>
                     <div className="font-semibold">
-                      Đơn đã hủy — Đã tự động hoàn kho và lượt sử dụng mã giảm giá
+                      Đơn hàng đã bị hủy
                     </div>
                     {activeOrder.cancelReason && (
                       <div className="text-rose-700 mt-0.5">
@@ -632,9 +627,9 @@ export const OrderManagementPage: React.FC = () => {
                     <CreditCard className="w-3.5 h-3.5 text-zinc-400" />
                     <span>Thanh toán</span>
                   </div>
-                  <div className="flex justify-between gap-2 text-zinc-600">
-                    <span className="whitespace-nowrap shrink-0">Hình thức:</span>
-                    <span className="font-medium text-zinc-900 text-right">
+                  <div className="text-zinc-600">
+                    Hình thức:{' '}
+                    <span className="font-medium text-zinc-900">
                       {PAYMENT_METHOD_LABELS[activeOrder.paymentMethod]}
                     </span>
                   </div>
@@ -656,28 +651,23 @@ export const OrderManagementPage: React.FC = () => {
               </div>
 
               {/* Timeline History */}
-              <div className="space-y-2.5">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  Nhật ký xử lý đơn hàng
-                </div>
-                <div className="bg-[#f8f9fa] rounded-xl border border-zinc-200/60 p-3.5 space-y-2.5">
-                  {[...activeOrder.timeline].reverse().map((log, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 text-xs">
-                      <div
-                        className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
-                          idx === 0 ? 'bg-blue-600' : 'bg-zinc-300'
-                        }`}
-                      />
-                      <div className="flex-1">
-                        <div className="font-medium text-zinc-900">{log.note}</div>
-                        <div className="text-[11px] text-zinc-400">
-                          {formatDateTime(log.timestamp)}
-                          {log.actorName ? ` · ${log.actorName}` : ''}
-                        </div>
+              <div className="bg-[#f8f9fa] rounded-xl border border-zinc-200/60 p-3.5 space-y-2.5">
+                {[...activeOrder.timeline].reverse().map((log, idx) => (
+                  <div key={idx} className="flex items-start gap-2.5 text-xs">
+                    <div
+                      className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                        idx === 0 ? 'bg-blue-600' : 'bg-zinc-300'
+                      }`}
+                    />
+                    <div className="flex-1">
+                      <div className="font-medium text-zinc-900">{log.note}</div>
+                      <div className="text-[11px] text-zinc-400">
+                        {formatDateTime(log.timestamp)}
+                        {log.actorName ? ` · ${log.actorName}` : ''}
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}

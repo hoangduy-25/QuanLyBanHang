@@ -2,13 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
-  ArrowDownToLine,
   FileText,
   Loader2,
-  PanelLeft,
   Printer,
-  RefreshCw,
-  Send,
   TrendingDown,
   TrendingUp,
   X,
@@ -320,11 +316,10 @@ export const ReportsAndAnalyticsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Top Greeting & Quick Actions Bar */}
+      {/* Top Greeting & Print Report Action */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <PanelLeft className="w-4 h-4 text-zinc-400" />
-          <h1 className="text-base font-semibold text-zinc-900">
+        <div className="flex items-center gap-2.5">
+          <h1 className="text-lg font-semibold text-zinc-900">
             Xin chào, {currentUser?.fullName || 'Quản lý'}
           </h1>
           {isLoadingReports && (
@@ -332,43 +327,17 @@ export const ReportsAndAnalyticsPage: React.FC = () => {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => navigate('/portal/orders')}
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-zinc-200/60 hover:bg-zinc-200 text-xs font-medium text-zinc-700 transition-colors"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Đơn hàng</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/portal/inventory')}
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-zinc-200/60 hover:bg-zinc-200 text-xs font-medium text-zinc-700 transition-colors"
-          >
-            <ArrowDownToLine className="w-3.5 h-3.5" />
-            <span>Nhập kho</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setPrintError(null);
-              setShowPrintModal(true);
-            }}
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-xs font-medium text-white transition-colors"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>In báo cáo</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-blue-50 hover:bg-blue-100 text-xs font-medium text-blue-600 transition-colors"
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>HCShop</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setPrintError(null);
+            setShowPrintModal(true);
+          }}
+          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-zinc-900 hover:bg-zinc-800 text-xs font-medium text-white transition-colors"
+        >
+          <Printer className="w-3.5 h-3.5" />
+          <span>In báo cáo</span>
+        </button>
       </div>
 
       {reportError && (
@@ -445,78 +414,78 @@ export const ReportsAndAnalyticsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 6 KPI Cards (UC-58 from dbo.fn_BaoCaoTongQuan) */}
+      {/* 6 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[112px]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-zinc-500">Tổng doanh thu</span>
-            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap shrink-0">
+        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[116px]">
+          <div className="space-y-1.5">
+            <span className="block text-xs text-zinc-500">Tổng doanh thu</span>
+            <span className="inline-block text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap">
               Hoàn thành
             </span>
           </div>
-          <div className="text-lg font-bold text-zinc-900 whitespace-nowrap">
+          <div className="text-lg font-bold text-zinc-900 whitespace-nowrap mt-3">
             {formatVND(totalRevenue)}
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[112px]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-zinc-500">Tổng đơn hàng</span>
-            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 whitespace-nowrap shrink-0">
+        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[116px]">
+          <div className="space-y-1.5">
+            <span className="block text-xs text-zinc-500">Tổng đơn hàng</span>
+            <span className="inline-block text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 whitespace-nowrap">
               {completedOrdersCount} hoàn thành
             </span>
           </div>
-          <div className="text-2xl font-bold text-zinc-900 whitespace-nowrap">
+          <div className="text-2xl font-bold text-zinc-900 whitespace-nowrap mt-3">
             {totalOrders}
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[112px]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-zinc-500">Khách hàng mới</span>
-            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 whitespace-nowrap shrink-0">
-              Tài khoản KH
+        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[116px]">
+          <div className="space-y-1.5">
+            <span className="block text-xs text-zinc-500">Khách hàng mới</span>
+            <span className="inline-block text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 whitespace-nowrap">
+              Mới đăng ký
             </span>
           </div>
-          <div className="text-2xl font-bold text-zinc-900 whitespace-nowrap">
+          <div className="text-2xl font-bold text-zinc-900 whitespace-nowrap mt-3">
             {newCustomersCount}
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[112px]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-zinc-500">Sắp hết hàng</span>
-            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 whitespace-nowrap shrink-0">
-              Cảnh báo tồn
+        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[116px]">
+          <div className="space-y-1.5">
+            <span className="block text-xs text-zinc-500">Sắp hết hàng</span>
+            <span className="inline-block text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 whitespace-nowrap">
+              Cần nhập thêm
             </span>
           </div>
-          <div className="text-2xl font-bold text-amber-600 whitespace-nowrap">
+          <div className="text-2xl font-bold text-amber-600 whitespace-nowrap mt-3">
             {lowStockCount}
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[112px]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-zinc-500 truncate">
-              Bán chạy · {topSeller?.maSanPham || 'N/A'}
+        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[116px]">
+          <div className="space-y-1.5">
+            <span className="block text-xs text-zinc-500 truncate">
+              Bán chạy · {topSeller?.maSanPham || '—'}
             </span>
-            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap shrink-0">
+            <span className="inline-block text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap">
               Đã bán
             </span>
           </div>
-          <div className="text-2xl font-bold text-zinc-900 whitespace-nowrap">
+          <div className="text-2xl font-bold text-zinc-900 whitespace-nowrap mt-3">
             {topSeller?.soLuongBan || 0}
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[112px]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-zinc-500">Danh mục hàng</span>
-            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 whitespace-nowrap shrink-0">
-              Mặt hàng
+        <div className="bg-white rounded-2xl border border-zinc-200/70 p-4 flex flex-col justify-between min-h-[116px]">
+          <div className="space-y-1.5">
+            <span className="block text-xs text-zinc-500">Tổng sản phẩm</span>
+            <span className="inline-block text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-600 whitespace-nowrap">
+              Đang bán
             </span>
           </div>
-          <div className="text-2xl font-bold text-zinc-900 whitespace-nowrap">
+          <div className="text-2xl font-bold text-zinc-900 whitespace-nowrap mt-3">
             {activeProducts.length}
           </div>
         </div>
@@ -550,12 +519,12 @@ export const ReportsAndAnalyticsPage: React.FC = () => {
 
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="space-y-1">
-              <p className="text-xs text-zinc-400">Doanh thu lũy kế kỳ chọn</p>
+              <p className="text-xs text-zinc-400">Tổng doanh thu trong kỳ</p>
               <p className="text-2xl font-semibold text-zinc-900 whitespace-nowrap">
                 {formatVND(revenueChart?.tongDoanhThu ?? totalRevenue)}
               </p>
               <p className="text-xs text-zinc-500 font-medium">
-                {completedOrdersCount} đơn hoàn thành · nhóm theo{' '}
+                {completedOrdersCount} đơn hoàn thành · thống kê theo{' '}
                 {GRANULARITY_LABELS[granularity].toLowerCase()}
               </p>
             </div>
@@ -813,7 +782,7 @@ export const ReportsAndAnalyticsPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-zinc-900">
-              Hàng tồn đọng chậm luân chuyển
+              Sản phẩm tồn kho lâu
             </h3>
             <span className="text-xs text-zinc-400">{deadStockItems.length}</span>
           </div>
@@ -863,7 +832,7 @@ export const ReportsAndAnalyticsPage: React.FC = () => {
           <div className="divide-y divide-zinc-100">
             {deadStockItems.length === 0 ? (
               <div className="px-5 py-6 text-center text-xs text-zinc-400">
-                Không có sản phẩm nào tồn đọng từ {deadStockDays} ngày trở lên trong bộ lọc hiện tại.
+                Không có sản phẩm nào chưa bán được từ {deadStockDays} ngày trở lên.
               </div>
             ) : (
               deadStockItems.map((item) => (
@@ -876,7 +845,7 @@ export const ReportsAndAnalyticsPage: React.FC = () => {
                     <p className="text-[11px] font-mono text-zinc-400">{item.maSanPham}</p>
                   </div>
                   <div className="col-span-2 font-semibold text-zinc-800">
-                    {item.soLuongTon} đơn vị
+                    {item.soLuongTon} sản phẩm
                   </div>
                   <div className="col-span-2 font-medium text-zinc-800">
                     {formatVND(item.giaTriTon)}
@@ -917,7 +886,7 @@ export const ReportsAndAnalyticsPage: React.FC = () => {
           <div className="divide-y divide-zinc-100">
             {stockHistories.length === 0 ? (
               <div className="px-5 py-6 text-center text-xs text-zinc-400">
-                Chưa có lịch sử biến động kho.
+                Chưa có hoạt động kho nào.
               </div>
             ) : (
               stockHistories.slice(0, 6).map((sh) => {
@@ -948,10 +917,10 @@ export const ReportsAndAnalyticsPage: React.FC = () => {
                     </div>
                     <div className="col-span-2">
                       <p className="font-semibold text-zinc-900">
-                        {isPositive ? `+${sh.quantityChange}` : sh.quantityChange} đơn vị
+                        {isPositive ? `+${sh.quantityChange}` : sh.quantityChange} sản phẩm
                       </p>
                       <p className="text-[11px] text-zinc-400">
-                        Tồn sau: {sh.stockAfter}
+                        Tồn còn: {sh.stockAfter}
                       </p>
                     </div>
                     <div className="col-span-2 text-right text-zinc-400 text-[11px]">
