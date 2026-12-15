@@ -1,17 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   User as UserIcon,
   MapPin,
   Lock,
-  ShieldQuestion,
   Plus,
   Pencil,
   Trash2,
   CheckCircle2,
   AlertCircle,
-  ArrowLeft,
-  Star,
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -51,8 +48,38 @@ export const CustomerAccountPage: React.FC = () => {
     setDefaultShippingAddress,
   } = useApp();
 
-  const [activeTab, setActiveTab] = useState<AccountTab>('PROFILE');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab: AccountTab =
+    searchParams.get('tab') === 'addresses'
+      ? 'ADDRESSES'
+      : searchParams.get('tab') === 'security'
+      ? 'SECURITY'
+      : 'PROFILE';
+  const [activeTab, setActiveTab] = useState<AccountTab>(initialTab);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'addresses' && currentUser?.role === 'KhachHang') {
+      setActiveTab('ADDRESSES');
+    } else if (tabParam === 'security') {
+      setActiveTab('SECURITY');
+    } else if (!tabParam) {
+      setActiveTab('PROFILE');
+    }
+  }, [searchParams, currentUser?.role]);
+
+  const handleSelectTab = (tab: AccountTab) => {
+    setActiveTab(tab);
+    setFeedback(null);
+    if (tab === 'ADDRESSES') {
+      setSearchParams({ tab: 'addresses' }, { replace: true });
+    } else if (tab === 'SECURITY') {
+      setSearchParams({ tab: 'security' }, { replace: true });
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+  };
 
   // Profile form state (UC-06, ISS-03)
   const [fullName, setFullName] = useState(currentUser?.fullName || '');
@@ -311,38 +338,32 @@ export const CustomerAccountPage: React.FC = () => {
     }
   };
 
+  const pageHeader =
+    activeTab === 'ADDRESSES'
+      ? {
+          title: 'Sổ địa chỉ của tôi',
+          subtitle: 'Thiết lập địa chỉ nhận hàng',
+        }
+      : activeTab === 'SECURITY'
+      ? {
+          title: 'Tài khoản của tôi',
+          subtitle: 'Thiết lập bảo mật cho tài khoản',
+        }
+      : {
+          title: 'Hồ sơ của tôi',
+          subtitle: 'Quản lý thông tin tài khoản.',
+        };
+
   return (
     <div className="max-w-5xl mx-auto py-4 pb-16 space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-500 hover:text-zinc-900 transition-colors mb-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Quay lại cửa hàng
-          </Link>
-          <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
-            {currentUser.role === 'KhachHang'
-              ? 'Hồ sơ cá nhân & Sổ địa chỉ'
-              : 'Hồ sơ cá nhân'}
-          </h1>
-          <p className="text-[13px] text-zinc-500 mt-0.5">
-            {currentUser.role === 'KhachHang'
-              ? 'Quản lý thông tin tài khoản, địa chỉ nhận hàng và thiết lập bảo mật'
-              : 'Quản lý thông tin tài khoản và thiết lập bảo mật'}
-          </p>
-        </div>
-
-        {currentUser.role === 'KhachHang' && (
-          <Link
-            to="/orders"
-            className="px-4 py-2 rounded-full bg-white border border-zinc-200/80 text-[13px] font-medium text-zinc-800 hover:border-zinc-900 transition-colors"
-          >
-            Xem đơn hàng của tôi →
-          </Link>
-        )}
+      <div>
+        <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
+          {pageHeader.title}
+        </h1>
+        <p className="text-[13px] text-zinc-500 mt-0.5">
+          {pageHeader.subtitle}
+        </p>
       </div>
 
       {feedback && (
@@ -400,10 +421,7 @@ export const CustomerAccountPage: React.FC = () => {
           <nav className="space-y-1">
             <button
               type="button"
-              onClick={() => {
-                setActiveTab('PROFILE');
-                setFeedback(null);
-              }}
+              onClick={() => handleSelectTab('PROFILE')}
               className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-[13px] font-medium transition-colors ${
                 activeTab === 'PROFILE'
                   ? 'bg-zinc-900 text-white'
@@ -411,16 +429,13 @@ export const CustomerAccountPage: React.FC = () => {
               }`}
             >
               <UserIcon className="w-4 h-4" />
-              <span>Thông tin cá nhân</span>
+              <span>Hồ sơ cá nhân</span>
             </button>
 
             {currentUser.role === 'KhachHang' && (
               <button
                 type="button"
-                onClick={() => {
-                  setActiveTab('ADDRESSES');
-                  setFeedback(null);
-                }}
+                onClick={() => handleSelectTab('ADDRESSES')}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-[13px] font-medium transition-colors ${
                   activeTab === 'ADDRESSES'
                     ? 'bg-zinc-900 text-white'
@@ -429,7 +444,7 @@ export const CustomerAccountPage: React.FC = () => {
               >
                 <span className="flex items-center gap-2.5">
                   <MapPin className="w-4 h-4" />
-                  <span>Sổ địa chỉ nhận hàng</span>
+                  <span>Sổ địa chỉ</span>
                 </span>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] ${
@@ -445,10 +460,7 @@ export const CustomerAccountPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => {
-                setActiveTab('SECURITY');
-                setFeedback(null);
-              }}
+              onClick={() => handleSelectTab('SECURITY')}
               className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-[13px] font-medium transition-colors ${
                 activeTab === 'SECURITY'
                   ? 'bg-zinc-900 text-white'
@@ -456,7 +468,7 @@ export const CustomerAccountPage: React.FC = () => {
               }`}
             >
               <Lock className="w-4 h-4" />
-              <span>Mật khẩu & Bảo mật</span>
+              <span>Tài khoản & Bảo mật</span>
             </button>
           </nav>
         </div>
@@ -484,7 +496,7 @@ export const CustomerAccountPage: React.FC = () => {
                 value={avatar}
                 onChange={setAvatar}
                 previewShape="circle"
-                helperText="Chấp nhận ảnh .JPG, .PNG, .WEBP (tối đa 5MB)"
+                helperText="Định dạng .JPG, .PNG, .WEBP (tối đa 5MB)"
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -502,7 +514,7 @@ export const CustomerAccountPage: React.FC = () => {
 
                 <div>
                   <label className="block text-[12px] font-semibold text-zinc-700 mb-1.5">
-                    Số điện thoại (10 số) *
+                    Số điện thoại *
                   </label>
                   <input
                     type="text"
@@ -514,7 +526,7 @@ export const CustomerAccountPage: React.FC = () => {
 
                 <div>
                   <label className="block text-[12px] font-semibold text-zinc-700 mb-1.5">
-                    Địa chỉ Email (Định danh cố định)
+                    Địa chỉ Email
                   </label>
                   <input
                     type="email"
@@ -571,7 +583,7 @@ export const CustomerAccountPage: React.FC = () => {
                   disabled={isSubmittingProfile}
                   className="px-6 h-11 rounded-full bg-zinc-900 text-white text-[13px] font-semibold hover:bg-zinc-800 transition-colors disabled:opacity-50"
                 >
-                  {isSubmittingProfile ? 'Đang lưu...' : 'Lưu thay đổi hồ sơ'}
+                  {isSubmittingProfile ? 'Đang lưu...' : 'Lưu thay đổi'}
                 </button>
               </div>
             </form>
@@ -580,13 +592,13 @@ export const CustomerAccountPage: React.FC = () => {
           {/* TAB 2: ADDRESS BOOK */}
           {activeTab === 'ADDRESSES' && (
             <div className="bg-white rounded-3xl border border-zinc-200/80 p-6 sm:p-8 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-4">
                 <div>
                   <h2 className="text-lg font-bold text-zinc-900">
                     Sổ địa chỉ nhận hàng
                   </h2>
                   <p className="text-[13px] text-zinc-500 mt-0.5">
-                    Lưu tối đa 5 địa chỉ (giao hàng trong Thành phố Hà Nội). Địa chỉ mặc định được áp dụng tự động khi thanh toán.
+                    Tối đa 5 địa chỉ (giao hàng tại Hà Nội).
                   </p>
                 </div>
 
@@ -597,7 +609,7 @@ export const CustomerAccountPage: React.FC = () => {
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-zinc-900 text-white text-[13px] font-semibold hover:bg-zinc-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Plus className="w-4 h-4" />
-                  Thêm địa chỉ mới
+                  Thêm địa chỉ
                 </button>
               </div>
 
@@ -629,8 +641,7 @@ export const CustomerAccountPage: React.FC = () => {
                             {addr.phone}
                           </span>
                           {addr.isDefault && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-900 text-white">
-                              <Star className="w-3 h-3 fill-current" />
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-900 text-white">
                               Mặc định
                             </span>
                           )}
@@ -695,56 +706,61 @@ export const CustomerAccountPage: React.FC = () => {
                     Đổi mật khẩu
                   </h2>
                   <p className="text-[13px] text-zinc-500 mt-0.5">
-                    Mật khẩu mới tối thiểu 6 ký tự và không trùng với mật khẩu hiện tại.
+                    Để bảo mật tài khoản, vui lòng không chia sẻ mật khẩu cho người khác
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                  <div>
-                    <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
-                      Mật khẩu hiện tại *
-                    </label>
-                    <input
-                      type="password"
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                      placeholder="••••••"
-                      className="w-full h-10 px-3.5 rounded-2xl bg-[#f8f9fa] border border-zinc-200/80 text-[13px] focus:outline-none focus:bg-white focus:border-zinc-900"
-                    />
+                <div className="space-y-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
+                        Mật khẩu hiện tại
+                      </label>
+                      <input
+                        type="password"
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        placeholder="••••••"
+                        className="w-full h-10 px-3.5 rounded-2xl bg-[#f8f9fa] border border-zinc-200/80 text-[13px] focus:outline-none focus:bg-white focus:border-zinc-900"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
-                      Mật khẩu mới *
-                    </label>
-                    <input
-                      type="password"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="Tối thiểu 6 ký tự"
-                      className="w-full h-10 px-3.5 rounded-2xl bg-[#f8f9fa] border border-zinc-200/80 text-[13px] focus:outline-none focus:bg-white focus:border-zinc-900"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
-                      Xác nhận mật khẩu mới *
-                    </label>
-                    <input
-                      type="password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Nhập lại mật khẩu mới"
-                      className="w-full h-10 px-3.5 rounded-2xl bg-[#f8f9fa] border border-zinc-200/80 text-[13px] focus:outline-none focus:bg-white focus:border-zinc-900"
-                    />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
+                        Mật khẩu mới
+                      </label>
+                      <input
+                        type="password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder="Tối thiểu 8 ký tự"
+                        className="w-full h-10 px-3.5 rounded-2xl bg-[#f8f9fa] border border-zinc-200/80 text-[13px] focus:outline-none focus:bg-white focus:border-zinc-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
+                        Xác nhận mật khẩu mới
+                      </label>
+                      <input
+                        type="password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Nhập lại mật khẩu mới"
+                        className="w-full h-10 px-3.5 rounded-2xl bg-[#f8f9fa] border border-zinc-200/80 text-[13px] focus:outline-none focus:bg-white focus:border-zinc-900"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div>
+                <div className="pt-1">
                   <button
                     type="submit"
                     disabled={isSubmittingPassword}
-                    className="px-5 h-10 rounded-full bg-zinc-900 text-white text-[13px] font-semibold hover:bg-zinc-800 disabled:opacity-50"
+                    className="px-6 h-10 rounded-full bg-zinc-900 text-white text-[13px] font-semibold hover:bg-zinc-800 disabled:opacity-50"
                   >
-                    {isSubmittingPassword ? 'Đang cập nhật...' : 'Cập nhật mật khẩu'}
+                    {isSubmittingPassword ? 'Đang cập nhật...' : 'Xác nhận'}
                   </button>
                 </div>
               </form>
@@ -756,29 +772,28 @@ export const CustomerAccountPage: React.FC = () => {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-bold text-zinc-900 flex items-center gap-2">
-                      <ShieldQuestion className="w-5 h-5 text-blue-600" />
-                      <span>Câu hỏi bảo mật</span>
+                    <h2 className="text-lg font-bold text-zinc-900">
+                      Câu hỏi bảo mật
                     </h2>
                     <p className="text-[13px] text-zinc-500 mt-0.5">
-                      Dùng để xác minh danh tính và đặt lại mật khẩu khi cần.
+                      Sử dụng để xác minh danh tính tài khoản
                     </p>
                   </div>
                   <span
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                    className={`px-3 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
                       currentUser.securityQuestion
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                        ? 'bg-white text-zinc-900 border border-zinc-900'
+                        : 'bg-zinc-100 text-zinc-500 border border-zinc-200'
                     }`}
                   >
-                    {currentUser.securityQuestion ? 'Đã thiết lập' : 'Chưa thiết lập'}
+                    {currentUser.securityQuestion ? 'Đã bật' : 'Chưa bật'}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div className="sm:col-span-2">
                     <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
-                      Chọn câu hỏi bảo mật *
+                      Chọn câu hỏi bảo mật
                     </label>
                     <select
                       value={secQuestion}
@@ -795,7 +810,7 @@ export const CustomerAccountPage: React.FC = () => {
 
                   <div>
                     <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
-                      Câu trả lời bảo mật *
+                      Câu trả lời bảo mật
                     </label>
                     <input
                       type="text"
@@ -808,7 +823,7 @@ export const CustomerAccountPage: React.FC = () => {
 
                   <div>
                     <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
-                      Xác nhận mật khẩu hiện tại *
+                      Xác nhận mật khẩu hiện tại
                     </label>
                     <input
                       type="password"
@@ -820,13 +835,13 @@ export const CustomerAccountPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div>
+                <div className="pt-1">
                   <button
                     type="submit"
                     disabled={isSubmittingSecurity}
-                    className="px-5 h-10 rounded-full bg-zinc-900 text-white text-[13px] font-semibold hover:bg-zinc-800 disabled:opacity-50"
+                    className="px-6 h-10 rounded-full bg-zinc-900 text-white text-[13px] font-semibold hover:bg-zinc-800 disabled:opacity-50"
                   >
-                    {isSubmittingSecurity ? 'Đang lưu...' : 'Lưu Câu hỏi bảo mật'}
+                    {isSubmittingSecurity ? 'Đang lưu...' : 'Lưu câu hỏi'}
                   </button>
                 </div>
               </form>

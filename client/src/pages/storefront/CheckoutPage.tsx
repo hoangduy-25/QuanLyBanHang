@@ -22,6 +22,7 @@ import {
 } from '../../data/vnLocations';
 import { Order, PaymentMethod } from '../../types/domain';
 import { formatVND } from '../../utils/formatters';
+import orderSuccessBg from '../../assets/order-success-bg.jpg';
 
 export const CheckoutPage: React.FC = () => {
   const {
@@ -174,72 +175,83 @@ export const CheckoutPage: React.FC = () => {
   const totalAmount = Math.max(0, subtotal - discountAmount);
   const selectedAddressObj = userAddresses.find((a) => a.id === selectedAddressId);
 
-  // Success View after Atomic Checkout (UC-37 f)
+  // Success View after Checkout
   if (placedOrder) {
     return (
-      <div className="max-w-lg mx-auto my-8 bg-white rounded-2xl border border-zinc-200/70 p-8 text-center space-y-5">
-        <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-6 h-6" />
+      <>
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-0 pointer-events-none bg-white"
+        >
+          <div
+            className="w-full h-full bg-cover bg-center opacity-25"
+            style={{ backgroundImage: `url(${orderSuccessBg})` }}
+          />
         </div>
 
-        <div className="space-y-1">
-          <span className="text-xs font-medium text-emerald-600">
-            Giao dịch nguyên tử hoàn tất
-          </span>
-          <h1 className="text-xl font-bold text-zinc-900">
-            Đặt hàng thành công!
-          </h1>
-          <p className="text-xs text-zinc-500">
-            Mã đơn hàng của bạn là{' '}
-            <strong className="text-zinc-900">#{placedOrder.code}</strong>
-          </p>
-        </div>
+        <div className="relative z-10 max-w-[480px] mx-auto my-10 bg-white rounded-[24px] border border-zinc-200/60 shadow-[0_12px_40px_rgba(15,23,42,0.06)] p-8 text-center space-y-5">
+          <div className="w-11 h-11 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-5 h-5" />
+          </div>
 
-        <div className="p-4 rounded-xl bg-[#f8f9fa] border border-zinc-200/60 text-left space-y-2 text-xs">
-          <div className="flex justify-between">
-            <span className="text-zinc-500">Người nhận</span>
-            <span className="font-semibold text-zinc-900">
-              {placedOrder.shippingAddress.recipientName} ({placedOrder.shippingAddress.phone})
-            </span>
+          <div className="space-y-1">
+            <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
+              Đặt hàng thành công!
+            </h1>
+            <p className="text-xs text-zinc-500">
+              Mã đơn hàng:{' '}
+              <strong className="text-zinc-900 font-semibold">
+                {placedOrder.code}
+              </strong>
+            </p>
           </div>
-          <div className="flex justify-between">
-            <span className="text-zinc-500">Địa chỉ giao</span>
-            <span className="font-medium text-zinc-800 text-right max-w-[240px]">
-              {placedOrder.shippingAddress.detailAddress}, {placedOrder.shippingAddress.ward},{' '}
-              {placedOrder.shippingAddress.district}
-            </span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-zinc-500">Phương thức</span>
-            <span className="font-medium text-zinc-800">
-              {placedOrder.paymentMethod === 'KhiNhanHang'
-                ? 'Thanh toán khi nhận hàng (COD)'
-                : placedOrder.paymentMethod === 'ChuyenKhoan'
-                ? 'Chuyển khoản ngân hàng'
-                : 'Ví điện tử'}
-            </span>
-          </div>
-          <div className="pt-2 border-t border-zinc-200/60 flex justify-between text-sm font-bold text-zinc-900">
-            <span>Tổng thanh toán</span>
-            <span>{formatVND(placedOrder.totalAmount)}</span>
-          </div>
-        </div>
 
-        <div className="flex items-center justify-center gap-2.5 pt-2">
-          <button
-            onClick={() => navigate('/orders')}
-            className="h-9 px-5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold text-white transition-colors"
-          >
-            Theo dõi đơn hàng
-          </button>
-          <button
-            onClick={() => navigate('/')}
-            className="h-9 px-5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-xs font-medium text-zinc-800 transition-colors"
-          >
-            Về trang chủ
-          </button>
+          <div className="p-4 rounded-2xl bg-[#f8f9fa] border border-zinc-200/50 text-left space-y-2.5 text-xs">
+            <div className="flex justify-between gap-3">
+              <span className="text-zinc-400 shrink-0">Người nhận</span>
+              <span className="font-semibold text-zinc-900 text-right">
+                {placedOrder.shippingAddress.recipientName} ({placedOrder.shippingAddress.phone})
+              </span>
+            </div>
+            <div className="flex justify-between gap-3">
+              <span className="text-zinc-400 shrink-0">Địa chỉ giao</span>
+              <span className="font-medium text-zinc-800 text-right max-w-[260px]">
+                {placedOrder.shippingAddress.detailAddress}, {placedOrder.shippingAddress.ward},{' '}
+                {placedOrder.shippingAddress.district}
+              </span>
+            </div>
+            <div className="flex justify-between gap-3">
+              <span className="text-zinc-400 shrink-0">Phương thức</span>
+              <span className="font-medium text-zinc-800 text-right">
+                {placedOrder.paymentMethod === 'KhiNhanHang'
+                  ? 'Thanh toán khi nhận hàng (COD)'
+                  : placedOrder.paymentMethod === 'ChuyenKhoan'
+                  ? 'Chuyển khoản ngân hàng'
+                  : 'Ví điện tử'}
+              </span>
+            </div>
+            <div className="pt-2.5 border-t border-zinc-200/60 flex justify-between text-sm font-bold text-zinc-900">
+              <span>Tổng thanh toán</span>
+              <span>{formatVND(placedOrder.totalAmount)}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-2.5 pt-1">
+            <button
+              onClick={() => navigate('/orders')}
+              className="h-9 px-5 rounded-full bg-[#18181b] hover:bg-zinc-800 text-xs font-semibold text-white transition-colors"
+            >
+              Theo dõi đơn hàng
+            </button>
+            <button
+              onClick={() => navigate('/')}
+              className="h-9 px-5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-xs font-medium text-zinc-700 transition-colors"
+            >
+              Về trang chủ
+            </button>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 

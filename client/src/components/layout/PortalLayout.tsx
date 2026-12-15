@@ -98,7 +98,6 @@ export const PortalLayout: React.FC = () => {
       to: '/portal/rbac',
       label: 'Phân quyền',
       icon: ShieldCheck,
-      isNew: true,
       requiredPermissions: ['rbac.manage'],
     },
   ];
@@ -127,7 +126,7 @@ export const PortalLayout: React.FC = () => {
 
   if (isBootstrapping) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-[#f8f9fa]">
+      <div className="min-h-screen flex items-center justify-center p-6 hc-ambient-bg">
         <LoadingSpinner message="Đang xác thực phiên làm việc..." />
       </div>
     );
@@ -138,9 +137,9 @@ export const PortalLayout: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#f8f9fa] text-zinc-900">
-      {/* Minimal Left Sidebar */}
-      <aside className="no-print w-56 shrink-0 flex flex-col justify-between p-4 select-none">
+    <div className="min-h-screen flex hc-ambient-bg text-zinc-900">
+      {/* Frosted Left Sidebar */}
+      <aside className="no-print w-56 shrink-0 sticky top-0 h-screen flex flex-col justify-between p-4 select-none border-r border-white/75 bg-white/45">
         <div className="space-y-6">
           {/* Top-Left User Profile Trigger */}
           <div className="relative" ref={menuRef}>
@@ -207,26 +206,38 @@ export const PortalLayout: React.FC = () => {
                     to={item.to}
                     end={item.end}
                     className={({ isActive }) =>
-                      `flex items-center justify-between px-3.5 py-2 rounded-full text-xs transition-colors ${
+                      `flex items-center justify-between px-3.5 py-2.5 rounded-full text-xs transition-all ${
                         isActive
-                          ? 'bg-zinc-200/75 text-zinc-900 font-semibold'
-                          : 'text-zinc-600 hover:bg-zinc-200/40 hover:text-zinc-900 font-medium'
+                          ? 'bg-white/95 text-[#0055a5] font-semibold border border-white shadow-[0_6px_18px_-4px_rgba(0,85,165,0.16),inset_0_1px_0_rgba(255,255,255,1)]'
+                          : 'text-zinc-600 hover:bg-white/55 hover:text-zinc-900 font-medium border border-transparent'
                       }`
                     }
                   >
-                    <div className="flex items-center gap-3">
-                      <Icon className="w-4 h-4 text-zinc-600 stroke-[1.75]" />
-                      <span>{item.label}</span>
-                    </div>
-                    {item.isNew ? (
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-100/80 text-emerald-700">
-                        New
-                      </span>
-                    ) : item.badge ? (
-                      <span className="text-[11px] font-medium text-zinc-500">
-                        {item.badge}
-                      </span>
-                    ) : null}
+                    {({ isActive }) => (
+                      <>
+                        <div className="flex items-center gap-3">
+                          <Icon
+                            className={`w-4 h-4 stroke-[1.75] ${
+                              isActive ? 'text-[#0055a5]' : 'text-zinc-500'
+                            }`}
+                          />
+                          <span>{item.label}</span>
+                        </div>
+                        {item.isNew ? (
+                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-100/80 text-emerald-700">
+                            New
+                          </span>
+                        ) : item.badge ? (
+                          <span
+                            className={`text-[11px] font-semibold ${
+                              isActive ? 'text-[#0055a5]' : 'text-zinc-500'
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        ) : null}
+                      </>
+                    )}
                   </NavLink>
                 );
               })}

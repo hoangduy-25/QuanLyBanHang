@@ -70,7 +70,7 @@ export const App: React.FC = () => {
     <HashRouter>
       <ScrollToTop />
       <AppProvider>
-        <div className="min-h-screen flex flex-col bg-[#f8f9fa] text-zinc-900">
+        <div className="min-h-screen flex flex-col text-zinc-900">
           <Suspense fallback={<LoadingSpinner message="Đang tải trang..." />}>
             <Routes>
               {/* Customer Storefront Routes */}

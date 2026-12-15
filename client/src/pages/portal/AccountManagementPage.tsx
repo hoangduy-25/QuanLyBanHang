@@ -149,14 +149,9 @@ useEffect(() => {
     <div className="space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
-            Quản lý tài khoản
-          </h1>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Tra cứu danh sách thành viên, theo dõi lịch sử và kiểm soát trạng thái tài khoản khách hàng
-          </p>
-        </div>
+        <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
+          Quản lý tài khoản
+        </h1>
 
         <div className="flex items-center gap-2 text-xs">
           <span className="px-3 py-1.5 rounded-full bg-white border border-zinc-200/80 text-zinc-700 font-medium">
@@ -275,13 +270,13 @@ useEffect(() => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-zinc-100 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider bg-[#f8f9fa]/60">
-                <th className="py-3 px-4 whitespace-nowrap">Thành viên</th>
-                <th className="py-3 px-4 whitespace-nowrap">Liên hệ</th>
-                <th className="py-3 px-4 whitespace-nowrap">Ngày tạo</th>
-                <th className="py-3 px-4 whitespace-nowrap">Đơn đã mua</th>
-                <th className="py-3 px-4 whitespace-nowrap">Vai trò</th>
-                <th className="py-3 px-4 whitespace-nowrap">Trạng thái</th>
-                <th className="py-3 px-4 text-right whitespace-nowrap">Thao tác</th>
+                <th className="py-3 px-3 whitespace-nowrap">Thành viên</th>
+                <th className="py-3 px-3 whitespace-nowrap">Liên hệ</th>
+                <th className="py-3 px-3 whitespace-nowrap">Ngày tạo</th>
+                <th className="py-3 px-3 whitespace-nowrap">Đơn hàng</th>
+                <th className="py-3 px-3 whitespace-nowrap">Vai trò</th>
+                <th className="py-3 px-3 whitespace-nowrap">Trạng thái</th>
+                <th className="py-3 px-3 text-right whitespace-nowrap">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 text-xs">
@@ -298,19 +293,19 @@ useEffect(() => {
                     key={user.id}
                     className="hover:bg-zinc-50/70 transition-colors"
                   >
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-3">
+                    <td className="py-3 px-3">
+                      <div className="flex items-center gap-2.5">
                         {user.avatar ? (
                           <img
                             src={user.avatar}
                             alt={user.fullName}
-                            className="w-9 h-9 rounded-full object-cover border border-zinc-200 shrink-0"
+                            className="w-8 h-8 rounded-full object-cover border border-zinc-200 shrink-0"
                           />
                         ) : (
-                          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-sky-200 via-indigo-300 to-purple-300 shrink-0" />
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-200 via-indigo-300 to-purple-300 shrink-0" />
                         )}
-                        <div>
-                          <div className="font-semibold text-zinc-900 flex items-center gap-1.5">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-zinc-900 flex items-center gap-1.5 whitespace-nowrap">
                             <span>{user.fullName}</span>
                             {isSelf && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 font-semibold">
@@ -325,22 +320,26 @@ useEffect(() => {
                       </div>
                     </td>
 
-                    <td className="py-3 px-4">
-                      <div className="text-zinc-800">{user.email}</div>
-                      <div className="text-[11px] text-zinc-400">{user.phone}</div>
+                    <td className="py-3 px-3">
+                      <div className="text-zinc-800 max-w-[180px] truncate" title={user.email}>
+                        {user.email}
+                      </div>
+                      <div className="text-[11px] text-zinc-400 whitespace-nowrap">
+                        {user.phone}
+                      </div>
                     </td>
 
-                    <td className="py-3 px-4 text-zinc-500 whitespace-nowrap">
+                    <td className="py-3 px-3 text-zinc-500 whitespace-nowrap">
                       {formatDate(user.createdAt)}
                     </td>
 
-                    <td className="py-3 px-4 font-semibold text-zinc-700">
+                    <td className="py-3 px-3 font-semibold text-zinc-700 whitespace-nowrap">
                       {orderCount} đơn
                     </td>
 
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-3 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${
                           user.role === 'QuanLy'
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200/70'
                             : user.role === 'NhanVien'
@@ -352,76 +351,92 @@ useEffect(() => {
                       </span>
                     </td>
 
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-3">
                       {user.isLocked ? (
                         <div>
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/60">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/60 whitespace-nowrap">
                             Bị khóa
                           </span>
                           {user.lockReason && (
-                            <div className="text-[11px] text-rose-500 mt-0.5 max-w-[180px] truncate">
+                            <div
+                              className="text-[11px] text-rose-500 mt-0.5 max-w-[140px] truncate"
+                              title={user.lockReason}
+                            >
                               {user.lockReason}
                             </div>
                           )}
                         </div>
                       ) : (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60 whitespace-nowrap">
                           Hoạt động
                         </span>
                       )}
                     </td>
 
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <td className="py-3 px-3 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5 justify-end flex-nowrap">
                         <button
                           type="button"
                           onClick={() => setDetailUser(user)}
                           title="Xem chi tiết tài khoản"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-[11px] font-medium whitespace-nowrap transition-colors"
+                          aria-label="Xem chi tiết tài khoản"
+                          className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 inline-flex items-center justify-center transition-colors"
                         >
-                          <Eye className="w-3.5 h-3.5 shrink-0" />
-                          <span>Chi tiết</span>
+                          <Eye className="w-3.5 h-3.5" />
                         </button>
 
                         {isSelf ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400 px-1 whitespace-nowrap">
+                          <span
+                            title="Tài khoản đang đăng nhập"
+                            className="inline-flex items-center gap-1 text-[11px] text-zinc-400 px-1.5 whitespace-nowrap"
+                          >
                             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                            Đang đăng nhập
+                            <span>Hiện tại</span>
                           </span>
                         ) : !isCustomer ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400 px-1 whitespace-nowrap">
+                          <span
+                            title="Tài khoản nội bộ"
+                            className="inline-flex items-center gap-1 text-[11px] text-zinc-400 px-1.5 whitespace-nowrap"
+                          >
                             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                            Nội bộ
+                            <span>Nội bộ</span>
                           </span>
                         ) : (
                           <>
                             <button
                               type="button"
                               onClick={() => setHistoryUser(user)}
-                              title="Xem lịch sử khóa / mở khóa"
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-[11px] font-medium whitespace-nowrap transition-colors"
+                              title={`Lịch sử khóa / mở khóa${lockLogCount > 0 ? ` (${lockLogCount})` : ''}`}
+                              aria-label="Lịch sử khóa / mở khóa"
+                              className="relative w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 inline-flex items-center justify-center transition-colors"
                             >
-                              <History className="w-3.5 h-3.5 shrink-0" />
-                              <span>Lịch sử{lockLogCount > 0 ? ` (${lockLogCount})` : ''}</span>
+                              <History className="w-3.5 h-3.5" />
+                              {lockLogCount > 0 && (
+                                <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-zinc-900 text-white text-[9px] font-semibold inline-flex items-center justify-center">
+                                  {lockLogCount}
+                                </span>
+                              )}
                             </button>
 
                             {user.isLocked ? (
                               <button
                                 type="button"
                                 onClick={() => handleUnlock(user)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold whitespace-nowrap transition-colors"
+                                title="Mở khóa tài khoản"
+                                aria-label="Mở khóa tài khoản"
+                                className="w-8 h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 inline-flex items-center justify-center transition-colors"
                               >
-                                <Unlock className="w-3.5 h-3.5 shrink-0" />
-                                <span>Mở khóa</span>
+                                <Unlock className="w-3.5 h-3.5" />
                               </button>
                             ) : (
                               <button
                                 type="button"
                                 onClick={() => setLockingUser(user)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold whitespace-nowrap transition-colors"
+                                title="Khóa tài khoản"
+                                aria-label="Khóa tài khoản"
+                                className="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center transition-colors"
                               >
-                                <Lock className="w-3.5 h-3.5 shrink-0" />
-                                <span>Khóa TK</span>
+                                <Lock className="w-3.5 h-3.5" />
                               </button>
                             )}
                           </>

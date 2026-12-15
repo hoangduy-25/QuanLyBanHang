@@ -147,7 +147,7 @@ export const CatalogPage: React.FC = () => {
 
           {/* Minimal Sort, Price Range (UC-17) & In-Stock Filter Pills */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 bg-white border border-zinc-200/80 rounded-full px-3 h-8 text-xs">
+            <div className="inline-flex items-center gap-1.5 bg-white/80 backdrop-blur-md border border-white/90 shadow-[0_2px_10px_-2px_rgba(15,45,95,0.05)] rounded-full px-3 h-8 text-xs">
               <span className="text-zinc-400">Giá:</span>
               <input
                 type="number"
@@ -183,17 +183,17 @@ export const CatalogPage: React.FC = () => {
                 setOnlyInStock((prev) => !prev);
                 setCurrentPage(1);
               }}
-              className={`h-8 px-3 rounded-full text-xs font-medium border transition-colors ${
+              className={`h-8 px-3 rounded-full text-xs font-medium border transition-all ${
                 onlyInStock
                   ? 'bg-zinc-900 text-white border-zinc-900'
-                  : 'bg-white text-zinc-600 border-zinc-200/80 hover:bg-zinc-100'
+                  : 'bg-white/80 backdrop-blur-md text-zinc-600 border-white/90 shadow-[0_2px_10px_-2px_rgba(15,45,95,0.05)] hover:bg-white'
               }`}
             >
               Còn hàng
             </button>
 
             <div className="relative inline-flex items-center">
-              <ArrowUpDown className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
+              <ArrowUpDown className="w-3.5 h-3.5 text-zinc-500 absolute left-3 z-10 pointer-events-none" />
               <select
                 value={sortBy}
                 onChange={(e) => {
@@ -201,7 +201,7 @@ export const CatalogPage: React.FC = () => {
                   setCurrentPage(1);
                 }}
                 aria-label="Sắp xếp sản phẩm"
-                className="h-8 pl-8 pr-7 rounded-full bg-white border border-zinc-200/80 text-xs font-medium text-zinc-700 hover:bg-zinc-100 focus:outline-none cursor-pointer appearance-none"
+                className="h-8 pl-8 pr-7 rounded-full bg-white/90 border border-white/90 shadow-[0_2px_10px_-2px_rgba(15,45,95,0.05)] text-xs font-medium text-zinc-700 hover:bg-white focus:outline-none cursor-pointer appearance-none transition-all"
               >
                 <option value="DEFAULT">Sắp xếp: Mặc định</option>
                 <option value="PRICE_ASC">Giá: Thấp đến Cao</option>
@@ -251,11 +251,11 @@ export const CatalogPage: React.FC = () => {
                   <div
                       key={product.id}
                       onClick={() => navigate(`/product/${product.id}`)}
-                      className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200/70 bg-white transition-all hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md"
+                      className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-white/85 bg-white transition-all duration-200 hover:-translate-y-1 hover:border-blue-200/80 hover:shadow-[0_18px_38px_-12px_rgba(0,85,165,0.16)]"
                   >
                   <div>
-                    {/* Placeholder Thumbnail */}
-                    <div className="relative flex h-56 items-center justify-center overflow-hidden rounded-t-2xl bg-white">
+                    {/* Product Thumbnail Stage */}
+                    <div className="hc-img-stage relative flex h-56 items-center justify-center overflow-hidden rounded-t-2xl bg-white">
                         <img
                             src={product.imageUrl}
                             alt={product.name}

@@ -230,11 +230,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = (props) => {
                 <ImagePlus className="w-3.5 h-3.5" />
               )}
               <span>
-                {isUploading
-                  ? 'Đang tải ảnh...'
-                  : props.value
-                  ? 'Đổi hình ảnh'
-                  : 'Tải ảnh lên'}
+                {isUploading ? 'Đang tải ảnh...' : 'Chọn ảnh'}
               </span>
             </button>
 
@@ -245,10 +241,11 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = (props) => {
                   setError(null);
                   props.onChange('');
                 }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-zinc-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-xs font-medium text-zinc-600 transition-colors"
+                title="Xóa ảnh"
+                aria-label="Xóa ảnh"
+                className="w-8 h-8 rounded-full border border-zinc-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-zinc-500 inline-flex items-center justify-center transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Xóa ảnh</span>
               </button>
             )}
           </div>

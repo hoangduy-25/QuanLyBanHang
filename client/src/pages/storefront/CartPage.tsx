@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
-  ArrowLeft,
   ArrowRight,
   Minus,
   Plus,
@@ -153,14 +152,6 @@ export const CartPage: React.FC = () => {
               : 'Giỏ hàng của bạn đang trống'}
           </p>
         </div>
-
-        <button
-          onClick={() => navigate('/')}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Tiếp tục mua sắm</span>
-        </button>
       </div>
 
       {/* UC-29 3a: Giỏ hàng trống */}
