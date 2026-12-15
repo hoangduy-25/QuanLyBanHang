@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import huceLogo from '../../assets/logo-huce.png';
+import hcshopLogo from '../../assets/logo-hcshop.jpg';
 
 export const StorefrontLayout: React.FC = () => {
   const {
@@ -121,11 +121,11 @@ export const StorefrontLayout: React.FC = () => {
               }}
               className="flex items-center gap-2.5 text-left focus:outline-none shrink-0"
             >
-              <div className="w-8 h-8 rounded-full bg-white border border-blue-200/90 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+              <div className="w-8 h-8 rounded-full bg-white border border-blue-200/80 p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
                 <img
-                  src={huceLogo}
+                  src={hcshopLogo}
                   alt="HCShop"
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-contain scale-110"
                 />
               </div>
               <span className="font-bold text-base tracking-tight">
