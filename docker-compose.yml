@@ -1,14 +1,53 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: quanlybanhang-postgres
+    environment:
+      POSTGRES_DB: QuanLyBanHang
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d QuanLyBanHang"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./QuanLyBanHang
+      dockerfile: Dockerfile
+    image: quanlybanhang-api:latest
+    container_name: quanlybanhang-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DatabaseProvider: Postgres
+      ConnectionStrings__QuanLyBanHangConnection: Host=postgres;Port=5432;Database=QuanLyBanHang;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres123}
+      JwtSecret: ${JwtSecret:-HCShop_QuanLyBanHang_Jwt_Secret_Key_2026_ChangeInProduction!}
+      AllowedCorsOrigins: ${AllowedCorsOrigins:-http://localhost:8080,http://localhost:5173}
+    ports:
+      - "5000:8080"
+    restart: unless-stopped
+
   frontend:
     build:
       context: ./client
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://localhost:44329}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5000}
     image: quanlybanhang-client:latest
     container_name: quanlybanhang-frontend
+    depends_on:
+      - backend
     ports:
       - "8080:80"
     restart: unless-stopped
-    # Luu y: Backend ASP.NET Framework 4.7.2 (IIS Express) va SQL Server Express
-    # chay tren Windows Host theo Web.config (.\SQLEXPRESS;Database=QuanLyBanHang).
+
+volumes:
+  pgdata:

@@ -6,7 +6,7 @@ using QuanLyBanHang.Repositories.Interfaces;
 using QuanLyBanHang.Services.Helpers;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
 

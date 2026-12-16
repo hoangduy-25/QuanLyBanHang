@@ -1,29 +1,29 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.ModelConfiguration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuanLyBanHang.Models.Entities;
 
 namespace QuanLyBanHang.Data.Configurations
 {
-    public class DiaChiNhanHangConfiguration : EntityTypeConfiguration<DiaChiNhanHang>
+    public class DiaChiNhanHangConfiguration : IEntityTypeConfiguration<DiaChiNhanHang>
     {
-        public DiaChiNhanHangConfiguration()
+        public void Configure(EntityTypeBuilder<DiaChiNhanHang> builder)
         {
-            ToTable("DiaChiNhanHang", "dbo");
-            HasKey(x => x.Id);
-            Property(x => x.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
+            builder.ToTable("DiaChiNhanHang", "dbo");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-            Property(x => x.TenNguoiNhan).IsRequired().HasMaxLength(100).IsUnicode(true);
-            Property(x => x.SoDienThoai).IsRequired().HasMaxLength(20).IsUnicode(false);
-            Property(x => x.TinhThanh).IsRequired().HasMaxLength(100).IsUnicode(true);
-            Property(x => x.QuanHuyen).IsRequired().HasMaxLength(100).IsUnicode(true);
-            Property(x => x.PhuongXa).IsRequired().HasMaxLength(100).IsUnicode(true);
-            Property(x => x.DiaChiCuThe).IsRequired().HasMaxLength(300).IsUnicode(true);
-            Property(x => x.MacDinh).IsRequired();
+            builder.Property(x => x.TenNguoiNhan).IsRequired().HasMaxLength(100).IsUnicode(true);
+            builder.Property(x => x.SoDienThoai).IsRequired().HasMaxLength(20).IsUnicode(false);
+            builder.Property(x => x.TinhThanh).IsRequired().HasMaxLength(100).IsUnicode(true);
+            builder.Property(x => x.QuanHuyen).IsRequired().HasMaxLength(100).IsUnicode(true);
+            builder.Property(x => x.PhuongXa).IsRequired().HasMaxLength(100).IsUnicode(true);
+            builder.Property(x => x.DiaChiCuThe).IsRequired().HasMaxLength(300).IsUnicode(true);
+            builder.Property(x => x.MacDinh).IsRequired();
 
-            HasRequired(x => x.TaiKhoan)
+            builder.HasOne(x => x.TaiKhoan)
                 .WithMany(t => t.DiaChiNhanHangs)
                 .HasForeignKey(x => x.TaiKhoanId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

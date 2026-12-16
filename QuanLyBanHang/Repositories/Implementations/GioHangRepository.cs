@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
 using QuanLyBanHang.Data;
@@ -16,9 +16,8 @@ namespace QuanLyBanHang.Repositories.Implementations
         public Task<GioHang> GetByTaiKhoanIdWithDetailsAsync(int taiKhoanId)
         {
             return DbSet
-                .Include(g => g.ChiTietGioHangs.Select(ct => ct.SanPham))
-                .Include(g => g.ChiTietGioHangs.Select(ct => ct.SanPham.DanhMuc))
-                .Include(g => g.ChiTietGioHangs.Select(ct => ct.SanPham.TonKhos))
+                .Include(g => g.ChiTietGioHangs).ThenInclude(ct => ct.SanPham).ThenInclude(sp => sp.DanhMuc)
+                .Include(g => g.ChiTietGioHangs).ThenInclude(ct => ct.SanPham).ThenInclude(sp => sp.TonKhos)
                 .FirstOrDefaultAsync(g => g.TaiKhoanId == taiKhoanId);
         }
 

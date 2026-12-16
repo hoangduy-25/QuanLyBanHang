@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using QuanLyBanHang.Data;
 using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Models.DTOs.Rbac;
@@ -13,11 +13,44 @@ namespace QuanLyBanHang.Services.Implementations
 {
     public class RbacAuthorizationService
     {
+        private readonly QuanLyBanHangDbContext _injectedDb;
+
+        public RbacAuthorizationService()
+        {
+        }
+
+        public RbacAuthorizationService(QuanLyBanHangDbContext db)
+        {
+            _injectedDb = db;
+        }
+
+        private async Task<T> WithDbAsync<T>(Func<QuanLyBanHangDbContext, Task<T>> action)
+        {
+            if (_injectedDb != null)
+                return await action(_injectedDb);
+
+            using (var db = new QuanLyBanHangDbContext())
+            {
+                return await action(db);
+            }
+        }
+
+        private T WithDb<T>(Func<QuanLyBanHangDbContext, T> action)
+        {
+            if (_injectedDb != null)
+                return action(_injectedDb);
+
+            using (var db = new QuanLyBanHangDbContext())
+            {
+                return action(db);
+            }
+        }
+
         public UserAccessInfo GetUserAccess(int taiKhoanId, string fallbackRole)
         {
             try
             {
-                using (var db = new QuanLyBanHangDbContext())
+                var access = WithDb(db =>
                 {
                     var roles = db.UserRoles.AsNoTracking()
                         .Where(ur => ur.TaiKhoanId == taiKhoanId)
@@ -25,23 +58,26 @@ namespace QuanLyBanHang.Services.Implementations
                         .Distinct()
                         .ToList();
 
-                    if (roles.Any())
-                    {
-                        var perms = db.UserRoles.AsNoTracking()
-                            .Where(ur => ur.TaiKhoanId == taiKhoanId)
-                            .SelectMany(ur => ur.Role.RolePermissions.Select(rp => rp.Permission.Code))
-                            .Distinct()
-                            .OrderBy(c => c)
-                            .ToList();
+                    if (!roles.Any())
+                        return null;
 
-                        return new UserAccessInfo
-                        {
-                            TaiKhoanId = taiKhoanId,
-                            Roles = roles,
-                            Permissions = perms
-                        };
-                    }
-                }
+                    var perms = db.UserRoles.AsNoTracking()
+                        .Where(ur => ur.TaiKhoanId == taiKhoanId)
+                        .SelectMany(ur => ur.Role.RolePermissions.Select(rp => rp.Permission.Code))
+                        .Distinct()
+                        .OrderBy(c => c)
+                        .ToList();
+
+                    return new UserAccessInfo
+                    {
+                        TaiKhoanId = taiKhoanId,
+                        Roles = roles,
+                        Permissions = perms
+                    };
+                });
+
+                if (access != null)
+                    return access;
             }
             catch
             {
@@ -74,11 +110,11 @@ namespace QuanLyBanHang.Services.Implementations
         {
             try
             {
-                using (var db = new QuanLyBanHangDbContext())
+                await WithDbAsync(async db =>
                 {
                     var role = await db.Roles.FirstOrDefaultAsync(r => r.Name == roleName);
                     if (role == null)
-                        return;
+                        return 0;
 
                     bool exists = await db.UserRoles.AnyAsync(ur => ur.TaiKhoanId == taiKhoanId && ur.RoleId == role.Id);
                     if (!exists)
@@ -86,7 +122,8 @@ namespace QuanLyBanHang.Services.Implementations
                         db.UserRoles.Add(new UserRole { TaiKhoanId = taiKhoanId, RoleId = role.Id });
                         await db.SaveChangesAsync();
                     }
-                }
+                    return 0;
+                });
             }
             catch
             {
@@ -98,27 +135,31 @@ namespace QuanLyBanHang.Services.Implementations
         {
             try
             {
-                using (var db = new QuanLyBanHangDbContext())
+                var result = await WithDbAsync(async db =>
                 {
                     var roles = await db.Roles.AsNoTracking()
-                        .Include(r => r.RolePermissions.Select(rp => rp.Permission))
+                        .Include(r => r.RolePermissions)
+                        .ThenInclude(rp => rp.Permission)
                         .OrderBy(r => r.Id)
                         .ToListAsync();
 
-                    if (roles.Any())
+                    if (!roles.Any())
+                        return null;
+
+                    return roles.Select(r => new RoleWithPermissionsResponse
                     {
-                        return roles.Select(r => new RoleWithPermissionsResponse
-                        {
-                            Id = r.Id,
-                            Name = r.Name,
-                            Description = r.Description,
-                            Permissions = r.RolePermissions
-                                .Select(rp => rp.Permission.Code)
-                                .OrderBy(c => c)
-                                .ToList()
-                        }).ToList();
-                    }
-                }
+                        Id = r.Id,
+                        Name = r.Name,
+                        Description = r.Description,
+                        Permissions = r.RolePermissions
+                            .Select(rp => rp.Permission.Code)
+                            .OrderBy(c => c)
+                            .ToList()
+                    }).ToList();
+                });
+
+                if (result != null)
+                    return result;
             }
             catch
             {
@@ -141,7 +182,7 @@ namespace QuanLyBanHang.Services.Implementations
         {
             try
             {
-                using (var db = new QuanLyBanHangDbContext())
+                var result = await WithDbAsync(async db =>
                 {
                     var perms = await db.Permissions.AsNoTracking()
                         .OrderBy(p => p.Code)
@@ -153,9 +194,11 @@ namespace QuanLyBanHang.Services.Implementations
                         })
                         .ToListAsync();
 
-                    if (perms.Any())
-                        return perms;
-                }
+                    return perms.Any() ? perms : null;
+                });
+
+                if (result != null)
+                    return result;
             }
             catch
             {
@@ -181,7 +224,7 @@ namespace QuanLyBanHang.Services.Implementations
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            using (var db = new QuanLyBanHangDbContext())
+            return await WithDbAsync(async db =>
             {
                 var role = await db.Roles
                     .Include(r => r.RolePermissions)
@@ -215,7 +258,7 @@ namespace QuanLyBanHang.Services.Implementations
                     Description = role.Description,
                     Permissions = matchedPermissions.Select(p => p.Code).OrderBy(c => c).ToList()
                 };
-            }
+            });
         }
     }
 }

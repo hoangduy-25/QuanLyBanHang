@@ -1,0 +1,39 @@
+databases:
+  - name: quanlybanhang-db
+    plan: free
+    databaseName: quanlybanhang
+    user: quanlybanhang_user
+
+services:
+  - type: web
+    name: quanlybanhang-api
+    runtime: docker
+    plan: free
+    rootDir: QuanLyBanHang
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DatabaseProvider
+        value: Postgres
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quanlybanhang-db
+          property: connectionString
+      - key: JwtSecret
+        generateValue: true
+      - key: AllowedCorsOrigins
+        sync: false
+
+  - type: web
+    name: quanlybanhang-ui
+    runtime: static
+    rootDir: client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false

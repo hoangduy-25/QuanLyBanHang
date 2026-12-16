@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
@@ -27,7 +27,7 @@ namespace QuanLyBanHang.Repositories.Implementations
 
         public virtual Task<T> GetByIdAsync(params object[] keyValues)
         {
-            return DbSet.FindAsync(keyValues);
+            return DbSet.FindAsync(keyValues).AsTask();
         }
 
         public virtual Task<T> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate)

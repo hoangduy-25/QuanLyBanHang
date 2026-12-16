@@ -1,34 +1,37 @@
 ﻿using System;
-using System.Data.Entity;
-using System.Data.Entity.ModelConfiguration.Conventions;
-using System.Data.SqlClient;
+using System.Data;
 using System.Linq;
-using QuanLyBanHang.Data.Configurations;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using QuanLyBanHang.Models.DTOs.BaoCao;
 using QuanLyBanHang.Models.Entities;
+using QuanLyBanHang.Models.Enums;
 
 namespace QuanLyBanHang.Data
 {
     /// <summary>
-    /// DbContext kết nối SQL Server bằng Entity Framework 6 (LINQ to Entities).
+    /// DbContext kết nối SQL Server hoặc PostgreSQL bằng Entity Framework Core 8.
     /// Ánh xạ 21 bảng: 17 bảng nghiệp vụ trong SQL_QuanLyBanHang_DuLieuMau.sql + 4 bảng RBAC trong RBAC_Migration.sql.
     /// </summary>
     public class QuanLyBanHangDbContext : DbContext
     {
-        static QuanLyBanHangDbContext()
-        {
-            // Dùng trực tiếp CSDL đã tạo bằng SQL_QuanLyBanHang_DuLieuMau.sql & RBAC_Migration.sql,
-            // không tự động drop/tạo bảng hay kiểm tra bảng __MigrationHistory.
-            Database.SetInitializer<QuanLyBanHangDbContext>(null);
-        }
+        public static string DefaultConnectionString { get; set; } =
+            "Server=.\\SQLEXPRESS;Database=QuanLyBanHang;Integrated Security=True;MultipleActiveResultSets=True;TrustServerCertificate=True;";
+
+        public static bool DefaultUsePostgres { get; set; } = false;
 
         public QuanLyBanHangDbContext()
-            : base("name=QuanLyBanHangConnection")
         {
-            Configuration.LazyLoadingEnabled = false;
-            Configuration.ProxyCreationEnabled = false;
         }
 
-        // 21 DbSets tương ứng 17 bảng nghiệp vụ + 4 bảng RBAC trong SQL Server
+        public QuanLyBanHangDbContext(DbContextOptions<QuanLyBanHangDbContext> options)
+            : base(options)
+        {
+        }
+
+        // 21 DbSets tương ứng 17 bảng nghiệp vụ + 4 bảng RBAC
         public DbSet<TaiKhoan> TaiKhoans { get; set; }
         public DbSet<LichSuKhoaTaiKhoan> LichSuKhoaTaiKhoans { get; set; }
         public DbSet<DiaChiNhanHang> DiaChiNhanHangs { get; set; }
@@ -51,50 +54,137 @@ namespace QuanLyBanHang.Data
         public DbSet<RolePermission> RolePermissions { get; set; }
         public DbSet<UserRole> UserRoles { get; set; }
 
-        protected override void OnModelCreating(DbModelBuilder modelBuilder)
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (!optionsBuilder.IsConfigured)
+            {
+                if (DefaultUsePostgres)
+                {
+                    optionsBuilder.UseNpgsql(DefaultConnectionString);
+                }
+                else
+                {
+                    optionsBuilder.UseSqlServer(DefaultConnectionString);
+                }
+            }
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            // Không tự động chuyển tên bảng sang số nhiều tiếng Anh
-            modelBuilder.Conventions.Remove<PluralizingTableNameConvention>();
-
             // Đăng ký cấu hình Fluent API cho toàn bộ 21 bảng (17 bảng nghiệp vụ + 4 bảng RBAC)
-            modelBuilder.Configurations.Add(new TaiKhoanConfiguration());
-            modelBuilder.Configurations.Add(new LichSuKhoaTaiKhoanConfiguration());
-            modelBuilder.Configurations.Add(new DiaChiNhanHangConfiguration());
-            modelBuilder.Configurations.Add(new DanhMucConfiguration());
-            modelBuilder.Configurations.Add(new SanPhamConfiguration());
-            modelBuilder.Configurations.Add(new TonKhoConfiguration());
-            modelBuilder.Configurations.Add(new BienDongKhoConfiguration());
-            modelBuilder.Configurations.Add(new GioHangConfiguration());
-            modelBuilder.Configurations.Add(new ChiTietGioHangConfiguration());
-            modelBuilder.Configurations.Add(new YeuThichSanPhamConfiguration());
-            modelBuilder.Configurations.Add(new MaGiamGiaConfiguration());
-            modelBuilder.Configurations.Add(new DonHangConfiguration());
-            modelBuilder.Configurations.Add(new ChiTietDonHangConfiguration());
-            modelBuilder.Configurations.Add(new LichSuDonHangConfiguration());
-            modelBuilder.Configurations.Add(new DanhGiaConfiguration());
-            modelBuilder.Configurations.Add(new PhanHoiDanhGiaConfiguration());
-            modelBuilder.Configurations.Add(new ThichDanhGiaConfiguration());
-            modelBuilder.Configurations.Add(new RoleConfiguration());
-            modelBuilder.Configurations.Add(new PermissionConfiguration());
-            modelBuilder.Configurations.Add(new RolePermissionConfiguration());
-            modelBuilder.Configurations.Add(new UserRoleConfiguration());
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(QuanLyBanHangDbContext).Assembly);
+
+            bool isSqlServer = Database.IsSqlServer();
+            bool isNpgsql = Database.IsNpgsql();
+
+            if (!isSqlServer)
+            {
+                var dtoConverter = new ValueConverter<DateTimeOffset, DateTimeOffset>(
+                    v => v.ToUniversalTime(),
+                    v => v);
+                var nullableDtoConverter = new ValueConverter<DateTimeOffset?, DateTimeOffset?>(
+                    v => v.HasValue ? v.Value.ToUniversalTime() : (DateTimeOffset?)null,
+                    v => v);
+
+                foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+                {
+                    entityType.SetSchema(null);
+
+                    foreach (var property in entityType.GetProperties())
+                    {
+                        if (string.Equals(property.GetColumnType(), "datetimeoffset", StringComparison.OrdinalIgnoreCase))
+                        {
+                            property.SetColumnType(isNpgsql ? "timestamptz" : null);
+                        }
+
+                        if (isNpgsql)
+                        {
+                            if (property.ClrType == typeof(DateTimeOffset))
+                                property.SetValueConverter(dtoConverter);
+                            else if (property.ClrType == typeof(DateTimeOffset?))
+                                property.SetValueConverter(nullableDtoConverter);
+                        }
+
+                        if (property.Name == "RowVersion" && property.ClrType == typeof(byte[]))
+                        {
+                            property.ValueGenerated = ValueGenerated.Never;
+                            property.IsConcurrencyToken = false;
+                            property.IsNullable = true;
+                        }
+                    }
+                }
+
+                if (isNpgsql)
+                {
+                    modelBuilder.Entity<DonHang>()
+                        .Property(x => x.TongThanhToan)
+                        .HasComputedColumnSql("\"TamTinh\" - \"TienGiam\"", stored: true);
+
+                    modelBuilder.Entity<ChiTietDonHang>()
+                        .Property(x => x.ThanhTien)
+                        .HasComputedColumnSql("\"DonGia\" * \"SoLuong\"", stored: true);
+                }
+            }
         }
 
         /// <summary>
-        /// Gọi Table-Valued Function dbo.fn_BaoCaoTongQuan(@TuNgay, @DenNgay) phục vụ UC-58.
-        /// T có thể là BaoCaoTongQuanDTO (sẽ tạo ở Bước 3).
+        /// Gọi Table-Valued Function dbo.fn_BaoCaoTongQuan(@TuNgay, @DenNgay) trên SQL Server,
+        /// hoặc tính tương đương qua LINQ trên PostgreSQL / InMemory (UC-58).
         /// </summary>
-        public T LayBaoCaoTongQuan<T>(DateTimeOffset? tuNgay, DateTimeOffset? denNgay) where T : class
+        public BaoCaoTongQuanDTO LayBaoCaoTongQuan(DateTimeOffset? tuNgay, DateTimeOffset? denNgay)
         {
-            var pTuNgay = new SqlParameter("@TuNgay", (object)tuNgay ?? DBNull.Value);
-            var pDenNgay = new SqlParameter("@DenNgay", (object)denNgay ?? DBNull.Value);
+            if (Database.IsSqlServer())
+            {
+                var pTuNgay = new SqlParameter("@TuNgay", SqlDbType.DateTimeOffset)
+                {
+                    Value = (object)tuNgay ?? DBNull.Value
+                };
+                var pDenNgay = new SqlParameter("@DenNgay", SqlDbType.DateTimeOffset)
+                {
+                    Value = (object)denNgay ?? DBNull.Value
+                };
 
-            return Database.SqlQuery<T>(
-                "SELECT * FROM dbo.fn_BaoCaoTongQuan(@TuNgay, @DenNgay)",
-                pTuNgay, pDenNgay
-            ).FirstOrDefault();
+                return Database.SqlQueryRaw<BaoCaoTongQuanDTO>(
+                    "SELECT * FROM dbo.fn_BaoCaoTongQuan(@TuNgay, @DenNgay)",
+                    pTuNgay, pDenNgay
+                ).FirstOrDefault() ?? new BaoCaoTongQuanDTO();
+            }
+
+            var ordersQuery = DonHangs.AsNoTracking().AsQueryable();
+            if (tuNgay.HasValue)
+                ordersQuery = ordersQuery.Where(d => d.NgayDat >= tuNgay.Value);
+            if (denNgay.HasValue)
+                ordersQuery = ordersQuery.Where(d => d.NgayDat <= denNgay.Value);
+
+            var orders = ordersQuery
+                .Select(d => new { d.TrangThai, d.TongThanhToan })
+                .ToList();
+
+            var khachHangRole = VaiTro.KhachHang.ToString();
+            var usersQuery = TaiKhoans.AsNoTracking().Where(t => t.VaiTro == khachHangRole);
+            if (tuNgay.HasValue)
+                usersQuery = usersQuery.Where(t => t.NgayTao >= tuNgay.Value);
+            if (denNgay.HasValue)
+                usersQuery = usersQuery.Where(t => t.NgayTao <= denNgay.Value);
+
+            var lowStockCount = TonKhos.AsNoTracking()
+                .Count(tk => !tk.SanPham.IsDeleted && tk.SoLuongTon <= tk.NguongToiThieu);
+
+            return new BaoCaoTongQuanDTO
+            {
+                TongDoanhThu = orders.Where(o => o.TrangThai == TrangThaiDonHang.HoanThanh.ToString()).Sum(o => o.TongThanhToan),
+                TongDonHang = orders.Count,
+                DonChoXacNhan = orders.Count(o => o.TrangThai == TrangThaiDonHang.ChoXacNhan.ToString()),
+                DonDaXacNhan = orders.Count(o => o.TrangThai == TrangThaiDonHang.DaXacNhan.ToString()),
+                DonDangChuanBi = orders.Count(o => o.TrangThai == TrangThaiDonHang.DangChuanBi.ToString()),
+                DonDangGiao = orders.Count(o => o.TrangThai == TrangThaiDonHang.DangGiao.ToString()),
+                DonHoanThanh = orders.Count(o => o.TrangThai == TrangThaiDonHang.HoanThanh.ToString()),
+                DonDaHuy = orders.Count(o => o.TrangThai == TrangThaiDonHang.DaHuy.ToString()),
+                TongKhachHangMoi = usersQuery.LongCount(),
+                SoSanPhamSapHetHang = lowStockCount
+            };
         }
     }
 }

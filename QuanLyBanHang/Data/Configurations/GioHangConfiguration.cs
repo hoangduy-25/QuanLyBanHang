@@ -1,26 +1,24 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.Infrastructure.Annotations;
-using System.Data.Entity.ModelConfiguration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuanLyBanHang.Models.Entities;
 
 namespace QuanLyBanHang.Data.Configurations
 {
-    public class GioHangConfiguration : EntityTypeConfiguration<GioHang>
+    public class GioHangConfiguration : IEntityTypeConfiguration<GioHang>
     {
-        public GioHangConfiguration()
+        public void Configure(EntityTypeBuilder<GioHang> builder)
         {
-            ToTable("GioHang", "dbo");
-            HasKey(x => x.Id);
-            Property(x => x.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
+            builder.ToTable("GioHang", "dbo");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-            Property(x => x.TaiKhoanId).IsRequired()
-                .HasColumnAnnotation(IndexAnnotation.AnnotationName,
-                    new IndexAnnotation(new IndexAttribute("UQ_GioHang_TaiKhoan") { IsUnique = true }));
+            builder.Property(x => x.TaiKhoanId).IsRequired();
+            builder.HasIndex(x => x.TaiKhoanId).IsUnique().HasDatabaseName("UQ_GioHang_TaiKhoan");
 
-            HasRequired(x => x.TaiKhoan)
+            builder.HasOne(x => x.TaiKhoan)
                 .WithMany(t => t.GioHangs)
                 .HasForeignKey(x => x.TaiKhoanId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

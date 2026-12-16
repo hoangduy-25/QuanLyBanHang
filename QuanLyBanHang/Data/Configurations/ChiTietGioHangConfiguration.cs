@@ -1,37 +1,35 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.Infrastructure.Annotations;
-using System.Data.Entity.ModelConfiguration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuanLyBanHang.Models.Entities;
 
 namespace QuanLyBanHang.Data.Configurations
 {
-    public class ChiTietGioHangConfiguration : EntityTypeConfiguration<ChiTietGioHang>
+    public class ChiTietGioHangConfiguration : IEntityTypeConfiguration<ChiTietGioHang>
     {
-        public ChiTietGioHangConfiguration()
+        public void Configure(EntityTypeBuilder<ChiTietGioHang> builder)
         {
-            ToTable("ChiTietGioHang", "dbo");
-            HasKey(x => x.Id);
-            Property(x => x.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
+            builder.ToTable("ChiTietGioHang", "dbo");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-            Property(x => x.GioHangId).IsRequired()
-                .HasColumnAnnotation(IndexAnnotation.AnnotationName,
-                    new IndexAnnotation(new IndexAttribute("UQ_ChiTietGioHang_GioHang_SanPham", 1) { IsUnique = true }));
-            Property(x => x.SanPhamId).IsRequired()
-                .HasColumnAnnotation(IndexAnnotation.AnnotationName,
-                    new IndexAnnotation(new IndexAttribute("UQ_ChiTietGioHang_GioHang_SanPham", 2) { IsUnique = true }));
+            builder.Property(x => x.GioHangId).IsRequired();
+            builder.Property(x => x.SanPhamId).IsRequired();
+            builder.HasIndex(x => new { x.GioHangId, x.SanPhamId })
+                .IsUnique()
+                .HasDatabaseName("UQ_ChiTietGioHang_GioHang_SanPham");
 
-            Property(x => x.SoLuong).IsRequired();
-            Property(x => x.DonGiaLucThem).IsRequired().HasPrecision(18, 2);
+            builder.Property(x => x.SoLuong).IsRequired();
+            builder.Property(x => x.DonGiaLucThem).IsRequired().HasPrecision(18, 2);
 
-            HasRequired(x => x.GioHang)
+            builder.HasOne(x => x.GioHang)
                 .WithMany(g => g.ChiTietGioHangs)
                 .HasForeignKey(x => x.GioHangId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
-            HasRequired(x => x.SanPham)
+            builder.HasOne(x => x.SanPham)
                 .WithMany(s => s.ChiTietGioHangs)
                 .HasForeignKey(x => x.SanPhamId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

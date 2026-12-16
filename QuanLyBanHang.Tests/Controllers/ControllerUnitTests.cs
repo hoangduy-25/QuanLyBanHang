@@ -1,13 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Net;
-using System.Net.Http;
 using System.Security.Claims;
-using System.Threading;
 using System.Threading.Tasks;
-using System.Web.Http;
-using System.Web.Http.Controllers;
-using System.Web.Http.Results;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Moq;
 using QuanLyBanHang.Controllers.Api;
 using QuanLyBanHang.Infrastructure.Auth;
@@ -23,21 +19,20 @@ namespace QuanLyBanHang.Tests.Controllers
 {
     public class ControllerUnitTests
     {
-        private static void SetupControllerUser(ApiController controller, int userId, string role, string name = "Test User")
+        private static void SetupControllerUser(ControllerBase controller, int userId, string role, string name = "Test User")
         {
-            var config = new HttpConfiguration();
-            controller.Request = new HttpRequestMessage();
-            controller.RequestContext = new HttpRequestContext
+            controller.ControllerContext = new ControllerContext
             {
-                Configuration = config,
-                Principal = new ClaimsPrincipal(new ClaimsIdentity(new[]
+                HttpContext = new DefaultHttpContext
                 {
-                    new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
-                    new Claim(ClaimTypes.Role, role),
-                    new Claim(ClaimTypes.Name, name)
-                }, "Bearer"))
+                    User = new ClaimsPrincipal(new ClaimsIdentity(new[]
+                    {
+                        new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
+                        new Claim(ClaimTypes.Role, role),
+                        new Claim(ClaimTypes.Name, name)
+                    }, "Bearer"))
+                }
             };
-            controller.Configuration = config;
         }
 
         [Fact]
@@ -58,11 +53,11 @@ namespace QuanLyBanHang.Tests.Controllers
 
             // Act
             var actionResult = await controller.XemChiTiet(1);
-            var executed = await actionResult.ExecuteAsync(CancellationToken.None);
-            var body = await executed.Content.ReadAsAsync<ApiResponse<SanPhamChiTietResponse>>();
+            var okResult = Assert.IsType<OkObjectResult>(actionResult);
+            var body = Assert.IsType<ApiResponse<SanPhamChiTietResponse>>(okResult.Value);
 
             // Assert
-            Assert.Equal(HttpStatusCode.OK, executed.StatusCode);
+            Assert.Equal(StatusCodes.Status200OK, okResult.StatusCode);
             Assert.True(body.Success);
             Assert.Equal(28500000m, body.Data.GiaNhap);
         }
@@ -86,12 +81,13 @@ namespace QuanLyBanHang.Tests.Controllers
                 GiaBan = 900000m,
                 GiaNhap = 500000m
             });
-            var contentResult = Assert.IsType<NegotiatedContentResult<ApiResponse<SanPhamChiTietResponse>>>(actionResult);
+            var contentResult = Assert.IsType<ObjectResult>(actionResult);
+            var body = Assert.IsType<ApiResponse<SanPhamChiTietResponse>>(contentResult.Value);
 
             // Assert
-            Assert.Equal(HttpStatusCode.Created, contentResult.StatusCode);
-            Assert.True(contentResult.Content.Success);
-            Assert.Equal(12, contentResult.Content.Data.Id);
+            Assert.Equal(StatusCodes.Status201Created, contentResult.StatusCode);
+            Assert.True(body.Success);
+            Assert.Equal(12, body.Data.Id);
             mockService.Verify(s => s.ThemAsync(It.IsAny<TaoSanPhamRequest>(), 1), Times.Once);
         }
 
@@ -112,19 +108,16 @@ namespace QuanLyBanHang.Tests.Controllers
                 TokenVersion = 7
             });
             var controller = new XacThucController(mockService.Object);
-            var config = new HttpConfiguration();
-            controller.Request = new HttpRequestMessage();
-            controller.RequestContext = new HttpRequestContext { Configuration = config };
-            controller.Configuration = config;
+            controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
             // Act
             var actionResult = await controller.DangNhap(new DangNhapRequest { TaiKhoan = "duchuy@gmail.com", MatKhau = "123" });
-            var executed = await actionResult.ExecuteAsync(CancellationToken.None);
-            var body = await executed.Content.ReadAsAsync<ApiResponse<DangNhapResponse>>();
+            var okResult = Assert.IsType<OkObjectResult>(actionResult);
+            var body = Assert.IsType<ApiResponse<DangNhapResponse>>(okResult.Value);
             var principal = JwtTokenHelper.ValidateToken(body.Data.AccessToken);
 
             // Assert
-            Assert.Equal(HttpStatusCode.OK, executed.StatusCode);
+            Assert.Equal(StatusCodes.Status200OK, okResult.StatusCode);
             Assert.NotNull(principal);
             Assert.Equal("7", principal.FindFirst("tv")?.Value);
         }
@@ -144,11 +137,11 @@ namespace QuanLyBanHang.Tests.Controllers
 
             // Act
             var actionResult = await controller.TraCuuHanhTrinhTheoMaDon("DH2026001");
-            var executed = await actionResult.ExecuteAsync(CancellationToken.None);
-            var body = await executed.Content.ReadAsAsync<ApiResponse<List<LichSuDonHangItemResponse>>>();
+            var okResult = Assert.IsType<OkObjectResult>(actionResult);
+            var body = Assert.IsType<ApiResponse<List<LichSuDonHangItemResponse>>>(okResult.Value);
 
             // Assert
-            Assert.Equal(HttpStatusCode.OK, executed.StatusCode);
+            Assert.Equal(StatusCodes.Status200OK, okResult.StatusCode);
             Assert.Single(body.Data);
             mockService.Verify(s => s.TraCuuHanhTrinhTheoMaDonAsync(4, "DH2026001"), Times.Once);
         }

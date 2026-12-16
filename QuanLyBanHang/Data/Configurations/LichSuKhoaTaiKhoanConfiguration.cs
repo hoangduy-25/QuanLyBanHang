@@ -1,30 +1,30 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.ModelConfiguration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuanLyBanHang.Models.Entities;
 
 namespace QuanLyBanHang.Data.Configurations
 {
-    public class LichSuKhoaTaiKhoanConfiguration : EntityTypeConfiguration<LichSuKhoaTaiKhoan>
+    public class LichSuKhoaTaiKhoanConfiguration : IEntityTypeConfiguration<LichSuKhoaTaiKhoan>
     {
-        public LichSuKhoaTaiKhoanConfiguration()
+        public void Configure(EntityTypeBuilder<LichSuKhoaTaiKhoan> builder)
         {
-            ToTable("LichSuKhoaTaiKhoan", "dbo");
-            HasKey(x => x.Id);
-            Property(x => x.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
+            builder.ToTable("LichSuKhoaTaiKhoan", "dbo");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-            Property(x => x.TrangThaiMoi).IsRequired().HasMaxLength(20).IsUnicode(false);
-            Property(x => x.LyDo).IsOptional().HasMaxLength(500).IsUnicode(true);
-            Property(x => x.ThoiDiem).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
+            builder.Property(x => x.TrangThaiMoi).IsRequired().HasMaxLength(20).IsUnicode(false);
+            builder.Property(x => x.LyDo).IsRequired(false).HasMaxLength(500).IsUnicode(true);
+            builder.Property(x => x.ThoiDiem).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
 
-            HasRequired(x => x.TaiKhoan)
+            builder.HasOne(x => x.TaiKhoan)
                 .WithMany(t => t.LichSuBiKhoas)
                 .HasForeignKey(x => x.TaiKhoanId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
-            HasRequired(x => x.QuanLy)
+            builder.HasOne(x => x.QuanLy)
                 .WithMany(t => t.LichSuThucHienKhoas)
                 .HasForeignKey(x => x.QuanLyId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

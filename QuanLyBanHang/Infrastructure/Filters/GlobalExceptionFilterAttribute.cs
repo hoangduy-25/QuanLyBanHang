@@ -1,6 +1,6 @@
-﻿using System.Net;
-using System.Net.Http;
-using System.Web.Http.Filters;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using QuanLyBanHang.Models.DTOs.Common;
 using QuanLyBanHang.Services.Exceptions;
 
@@ -10,22 +10,25 @@ namespace QuanLyBanHang.Infrastructure.Filters
     /// Bắt lỗi toàn cục cho Web API: ánh xạ AppException sang mã HTTP tương ứng (400/401/403/404/409)
     /// và ẩn chi tiết kỹ thuật khi xảy ra lỗi hệ thống 500.
     /// </summary>
-    public class GlobalExceptionFilterAttribute : ExceptionFilterAttribute
+    public class GlobalExceptionFilterAttribute : IExceptionFilter
     {
-        public override void OnException(HttpActionExecutedContext context)
+        public void OnException(ExceptionContext context)
         {
-            var appEx = context.Exception as AppException;
-            if (appEx != null)
+            if (context.Exception is AppException appEx)
             {
-                context.Response = context.Request.CreateResponse(
-                    appEx.StatusCode,
-                    ApiResponse<object>.Fail(appEx.Message, appEx.Details));
+                context.Result = new JsonResult(ApiResponse<object>.Fail(appEx.Message, appEx.Details))
+                {
+                    StatusCode = (int)appEx.StatusCode
+                };
+                context.ExceptionHandled = true;
                 return;
             }
 
-            context.Response = context.Request.CreateResponse(
-                HttpStatusCode.InternalServerError,
-                ApiResponse<object>.Fail("Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau."));
+            context.Result = new JsonResult(ApiResponse<object>.Fail("Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau."))
+            {
+                StatusCode = StatusCodes.Status500InternalServerError
+            };
+            context.ExceptionHandled = true;
         }
     }
 }

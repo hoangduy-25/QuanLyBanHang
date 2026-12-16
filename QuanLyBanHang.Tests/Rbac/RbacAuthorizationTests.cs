@@ -4,14 +4,13 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web.Http;
 using Newtonsoft.Json.Linq;
 using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Infrastructure.Filters;
 using QuanLyBanHang.Models.DTOs.Rbac;
+using QuanLyBanHang.Tests.TestHelpers;
 using Xunit;
 
 namespace QuanLyBanHang.Tests.Rbac
@@ -23,8 +22,7 @@ namespace QuanLyBanHang.Tests.Rbac
     [Collection("IntegrationHttpPipeline")]
     public class RbacAuthorizationTests : IDisposable
     {
-        private readonly HttpConfiguration _config;
-        private readonly HttpServer _server;
+        private readonly TestWebApplicationFactory _factory;
         private readonly HttpClient _client;
         private readonly Dictionary<int, JwtAuthorizeAttribute.AuthUserState> _authStore;
         private readonly Dictionary<int, UserAccessInfo> _dynamicAccessStore;
@@ -73,11 +71,8 @@ namespace QuanLyBanHang.Tests.Rbac
                     ? acc
                     : new UserAccessInfo { TaiKhoanId = userId };
 
-            _config = new HttpConfiguration();
-            WebApiConfig.Register(_config);
-            _config.EnsureInitialized();
-            _server = new HttpServer(_config);
-            _client = new HttpClient(_server) { BaseAddress = new Uri("https://localhost/") };
+            _factory = new TestWebApplicationFactory();
+            _client = _factory.CreateClient();
         }
 
         public void Dispose()
@@ -85,8 +80,7 @@ namespace QuanLyBanHang.Tests.Rbac
             JwtAuthorizeAttribute.AuthStateResolverForTests = null;
             JwtAuthorizeAttribute.PermissionResolverForTests = null;
             _client?.Dispose();
-            _server?.Dispose();
-            _config?.Dispose();
+            _factory?.Dispose();
         }
 
         [Fact]
@@ -113,14 +107,13 @@ namespace QuanLyBanHang.Tests.Rbac
             var nvPerms = RbacPermissionCatalog.GetDefaultPermissionsForRoles(new[] { "NhanVien" });
             var qlPerms = RbacPermissionCatalog.GetDefaultPermissionsForRoles(new[] { "QuanLy" });
 
-            // Assert: Nhân viên duyệt đơn & cập nhật giao hàng nhưng không khóa tài khoản / xem báo cáo / quản trị RBAC
+            // Assert
             Assert.Contains(Permissions.OrdersConfirm, nvPerms);
             Assert.Contains(Permissions.OrdersUpdateStatus, nvPerms);
             Assert.DoesNotContain(Permissions.AccountsLock, nvPerms);
             Assert.DoesNotContain(Permissions.ReportsView, nvPerms);
             Assert.DoesNotContain(Permissions.RbacManage, nvPerms);
 
-            // Quản lý quản trị sản phẩm, kho, báo cáo, RBAC nhưng không duyệt đơn thay nhân viên hay đặt hàng hộ khách
             Assert.Contains(Permissions.ProductsCreate, qlPerms);
             Assert.Contains(Permissions.ReportsView, qlPerms);
             Assert.Contains(Permissions.RbacManage, qlPerms);

@@ -1,40 +1,38 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.Infrastructure.Annotations;
-using System.Data.Entity.ModelConfiguration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuanLyBanHang.Models.Entities;
 
 namespace QuanLyBanHang.Data.Configurations
 {
-    public class ChiTietDonHangConfiguration : EntityTypeConfiguration<ChiTietDonHang>
+    public class ChiTietDonHangConfiguration : IEntityTypeConfiguration<ChiTietDonHang>
     {
-        public ChiTietDonHangConfiguration()
+        public void Configure(EntityTypeBuilder<ChiTietDonHang> builder)
         {
-            ToTable("ChiTietDonHang", "dbo");
-            HasKey(x => x.Id);
-            Property(x => x.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
+            builder.ToTable("ChiTietDonHang", "dbo");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-            Property(x => x.DonHangId).IsRequired()
-                .HasColumnAnnotation(IndexAnnotation.AnnotationName,
-                    new IndexAnnotation(new IndexAttribute("UQ_ChiTietDonHang_DonHang_SanPham", 1) { IsUnique = true }));
-            Property(x => x.SanPhamId).IsRequired()
-                .HasColumnAnnotation(IndexAnnotation.AnnotationName,
-                    new IndexAnnotation(new IndexAttribute("UQ_ChiTietDonHang_DonHang_SanPham", 2) { IsUnique = true }));
+            builder.Property(x => x.DonHangId).IsRequired();
+            builder.Property(x => x.SanPhamId).IsRequired();
+            builder.HasIndex(x => new { x.DonHangId, x.SanPhamId })
+                .IsUnique()
+                .HasDatabaseName("UQ_ChiTietDonHang_DonHang_SanPham");
 
-            Property(x => x.DonGia).IsRequired().HasPrecision(18, 2);
-            Property(x => x.SoLuong).IsRequired();
-            Property(x => x.ThanhTien)
+            builder.Property(x => x.DonGia).IsRequired().HasPrecision(18, 2);
+            builder.Property(x => x.SoLuong).IsRequired();
+            builder.Property(x => x.ThanhTien)
                 .HasPrecision(18, 2)
-                .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Computed);
+                .ValueGeneratedOnAddOrUpdate();
 
-            HasRequired(x => x.DonHang)
+            builder.HasOne(x => x.DonHang)
                 .WithMany(d => d.ChiTietDonHangs)
                 .HasForeignKey(x => x.DonHangId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
-            HasRequired(x => x.SanPham)
+            builder.HasOne(x => x.SanPham)
                 .WithMany(s => s.ChiTietDonHangs)
                 .HasForeignKey(x => x.SanPhamId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

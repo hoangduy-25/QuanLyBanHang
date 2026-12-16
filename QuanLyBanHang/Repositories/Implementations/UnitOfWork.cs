@@ -1,5 +1,6 @@
 ﻿using System.Data;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using System.Threading.Tasks;
 using QuanLyBanHang.Data;
 using QuanLyBanHang.Repositories.Interfaces;
@@ -9,7 +10,7 @@ namespace QuanLyBanHang.Repositories.Implementations
     public class UnitOfWork : IUnitOfWork
     {
         private readonly QuanLyBanHangDbContext _context;
-        private DbContextTransaction _transaction;
+        private IDbContextTransaction _transaction;
 
         public UnitOfWork(QuanLyBanHangDbContext context)
         {
