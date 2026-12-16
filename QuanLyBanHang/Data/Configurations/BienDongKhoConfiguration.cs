@@ -1,40 +1,42 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.ModelConfiguration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuanLyBanHang.Models.Entities;
 
 namespace QuanLyBanHang.Data.Configurations
 {
-    public class BienDongKhoConfiguration : EntityTypeConfiguration<BienDongKho>
+    public class BienDongKhoConfiguration : IEntityTypeConfiguration<BienDongKho>
     {
-        public BienDongKhoConfiguration()
+        public void Configure(EntityTypeBuilder<BienDongKho> builder)
         {
-            ToTable("BienDongKho", "dbo");
-            HasKey(x => x.Id);
-            Property(x => x.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
+            builder.ToTable("BienDongKho", "dbo");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-            Property(x => x.Loai).IsRequired().HasMaxLength(30).IsUnicode(false);
-            Property(x => x.SoLuongThayDoi).IsRequired();
-            Property(x => x.SoLuongTruoc).IsRequired();
-            Property(x => x.SoLuongSau).IsRequired();
-            Property(x => x.GiaNhap).IsOptional().HasPrecision(18, 2);
-            Property(x => x.NhaCungCap).IsOptional().HasMaxLength(200).IsUnicode(true);
-            Property(x => x.LyDo).IsRequired().HasMaxLength(500).IsUnicode(true);
-            Property(x => x.ThoiDiem).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
+            builder.Property(x => x.Loai).IsRequired().HasMaxLength(30).IsUnicode(false);
+            builder.Property(x => x.SoLuongThayDoi).IsRequired();
+            builder.Property(x => x.SoLuongTruoc).IsRequired();
+            builder.Property(x => x.SoLuongSau).IsRequired();
+            builder.Property(x => x.GiaNhap).IsRequired(false).HasPrecision(18, 2);
+            builder.Property(x => x.NhaCungCap).IsRequired(false).HasMaxLength(200).IsUnicode(true);
+            builder.Property(x => x.LyDo).IsRequired().HasMaxLength(500).IsUnicode(true);
+            builder.Property(x => x.ThoiDiem).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
 
-            HasRequired(x => x.TonKho)
+            builder.HasOne(x => x.TonKho)
                 .WithMany(tk => tk.BienDongKhos)
                 .HasForeignKey(x => x.TonKhoId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
-            HasOptional(x => x.TaiKhoan)
+            builder.HasOne(x => x.TaiKhoan)
                 .WithMany(t => t.BienDongKhos)
                 .HasForeignKey(x => x.TaiKhoanId)
-                .WillCascadeOnDelete(false);
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
 
-            HasOptional(x => x.DonHang)
+            builder.HasOne(x => x.DonHang)
                 .WithMany(d => d.BienDongKhos)
                 .HasForeignKey(x => x.DonHangId)
-                .WillCascadeOnDelete(false);
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

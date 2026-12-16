@@ -5,23 +5,24 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web.Http;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json.Linq;
+using QuanLyBanHang.Data;
 using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Infrastructure.Filters;
+using QuanLyBanHang.Tests.TestHelpers;
 using Xunit;
 
 namespace QuanLyBanHang.Tests.Integration
 {
     /// <summary>
-    /// Kiểm thử tích hợp HTTP pipeline & RBAC (401/403/400/200) bằng Web API 2 In-Memory HttpServer
+    /// Kiểm thử tích hợp HTTP pipeline & RBAC (401/403/400/200) bằng WebApplicationFactory&lt;Program&gt;
     /// theo hướng dẫn Phần 4 & Phần 5 của tài liệu kiểm thử API.
     /// </summary>
     [Collection("IntegrationHttpPipeline")]
     public class ApiIntegrationAndRbacTests : IDisposable
     {
-        private readonly HttpConfiguration _config;
-        private readonly HttpServer _server;
+        private readonly TestWebApplicationFactory _factory;
         private readonly HttpClient _client;
         private readonly Dictionary<int, JwtAuthorizeAttribute.AuthUserState> _authStore;
 
@@ -38,24 +39,15 @@ namespace QuanLyBanHang.Tests.Integration
             JwtAuthorizeAttribute.AuthStateResolverForTests = userId =>
                 _authStore.TryGetValue(userId, out var state) ? state : null;
 
-            _config = new HttpConfiguration();
-            WebApiConfig.Register(_config);
-            _config.IncludeErrorDetailPolicy = IncludeErrorDetailPolicy.Always;
-            _config.EnsureInitialized();
-
-            _server = new HttpServer(_config);
-            _client = new HttpClient(_server)
-            {
-                BaseAddress = new Uri("https://localhost/")
-            };
+            _factory = new TestWebApplicationFactory();
+            _client = _factory.CreateClient();
         }
 
         public void Dispose()
         {
             JwtAuthorizeAttribute.AuthStateResolverForTests = null;
             _client?.Dispose();
-            _server?.Dispose();
-            _config?.Dispose();
+            _factory?.Dispose();
         }
 
         private static string CreateBearerToken(int userId, string role, int tokenVersion = 1)
@@ -190,6 +182,66 @@ namespace QuanLyBanHang.Tests.Integration
 
             // Assert
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task HealthAndSwagger_HoatDongBinhThuong_TraVe200Ok()
+        {
+            var healthRes = await _client.GetAsync("health");
+            Assert.Equal(HttpStatusCode.OK, healthRes.StatusCode);
+
+            var swaggerRes = await _client.GetAsync("swagger/v1/swagger.json");
+            var swaggerJson = JObject.Parse(await swaggerRes.Content.ReadAsStringAsync());
+            Assert.Equal(HttpStatusCode.OK, swaggerRes.StatusCode);
+            Assert.NotNull(swaggerJson["paths"]?["/api/san-pham"]);
+            Assert.NotNull(swaggerJson["paths"]?["/api/phan-quyen/toi"]);
+        }
+
+        [Fact]
+        public async Task StaticImageAndCorsLocalhost_TraVe200OkVaCorsHeaders()
+        {
+            var imgRes = await _client.GetAsync("images/products/iphone-16-pro-max.jpg");
+            Assert.Equal(HttpStatusCode.OK, imgRes.StatusCode);
+
+            var preflight = new HttpRequestMessage(HttpMethod.Options, "api/xac-thuc/danh-sach-cau-hoi");
+            preflight.Headers.Add("Origin", "http://localhost:5173");
+            preflight.Headers.Add("Access-Control-Request-Method", "GET");
+            var corsRes = await _client.SendAsync(preflight);
+            Assert.True(corsRes.IsSuccessStatusCode);
+            Assert.True(corsRes.Headers.Contains("Access-Control-Allow-Origin"));
+        }
+
+        [Fact]
+        public void DbContextModel_SqlServerVaPostgres_BuildModelHopLeKhongLoi()
+        {
+            var sqlOptions = new DbContextOptionsBuilder<QuanLyBanHangDbContext>()
+                .UseSqlServer("Server=.\\SQLEXPRESS;Database=QuanLyBanHang;Integrated Security=True;TrustServerCertificate=True;")
+                .Options;
+            using (var sqlDb = new QuanLyBanHangDbContext(sqlOptions))
+            {
+                Assert.NotNull(sqlDb.Model.FindEntityType(typeof(QuanLyBanHang.Models.Entities.DonHang)));
+                Assert.NotNull(sqlDb.Model.FindEntityType(typeof(QuanLyBanHang.Models.Entities.Role)));
+            }
+
+            var pgOptions = new DbContextOptionsBuilder<QuanLyBanHangDbContext>()
+                .UseNpgsql("Host=localhost;Database=quanlybanhang;Username=postgres;Password=postgres")
+                .Options;
+            using (var pgDb = new QuanLyBanHangDbContext(pgOptions))
+            {
+                var donHangType = pgDb.Model.FindEntityType(typeof(QuanLyBanHang.Models.Entities.DonHang));
+                Assert.NotNull(donHangType);
+                Assert.Null(donHangType.GetSchema());
+            }
+
+            var memOptions = new DbContextOptionsBuilder<QuanLyBanHangDbContext>()
+                .UseInMemoryDatabase("ReportSmokeDb_" + Guid.NewGuid())
+                .Options;
+            using (var memDb = new QuanLyBanHangDbContext(memOptions))
+            {
+                var summary = memDb.LayBaoCaoTongQuan(null, null);
+                Assert.NotNull(summary);
+                Assert.Equal(0, summary.TongDonHang);
+            }
         }
     }
 }

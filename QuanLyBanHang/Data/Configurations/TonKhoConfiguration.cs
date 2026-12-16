@@ -1,29 +1,28 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.Infrastructure.Annotations;
-using System.Data.Entity.ModelConfiguration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuanLyBanHang.Models.Entities;
 
 namespace QuanLyBanHang.Data.Configurations
 {
-    public class TonKhoConfiguration : EntityTypeConfiguration<TonKho>
+    public class TonKhoConfiguration : IEntityTypeConfiguration<TonKho>
     {
-        public TonKhoConfiguration()
+        public void Configure(EntityTypeBuilder<TonKho> builder)
         {
-            ToTable("TonKho", "dbo");
-            HasKey(x => x.Id);
-            Property(x => x.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
+            builder.ToTable("TonKho", "dbo");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-            Property(x => x.SanPhamId).IsRequired()
-                .HasColumnAnnotation(IndexAnnotation.AnnotationName,
-                    new IndexAnnotation(new IndexAttribute("UQ_TonKho_SanPham") { IsUnique = true }));
-            Property(x => x.SoLuongTon).IsRequired();
-            Property(x => x.NguongToiThieu).IsRequired();
-            Property(x => x.RowVersion).IsRowVersion();
+            builder.Property(x => x.SanPhamId).IsRequired();
+            builder.HasIndex(x => x.SanPhamId).IsUnique().HasDatabaseName("UQ_TonKho_SanPham");
 
-            HasRequired(x => x.SanPham)
+            builder.Property(x => x.SoLuongTon).IsRequired();
+            builder.Property(x => x.NguongToiThieu).IsRequired();
+            builder.Property(x => x.RowVersion).IsRowVersion();
+
+            builder.HasOne(x => x.SanPham)
                 .WithMany(s => s.TonKhos)
                 .HasForeignKey(x => x.SanPhamId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

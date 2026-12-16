@@ -1,73 +1,70 @@
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.Infrastructure.Annotations;
-using System.Data.Entity.ModelConfiguration;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuanLyBanHang.Models.Entities;
 
 namespace QuanLyBanHang.Data.Configurations
 {
-    public class RoleConfiguration : EntityTypeConfiguration<Role>
+    public class RoleConfiguration : IEntityTypeConfiguration<Role>
     {
-        public RoleConfiguration()
+        public void Configure(EntityTypeBuilder<Role> builder)
         {
-            ToTable("Roles", "dbo");
-            HasKey(x => x.Id);
-            Property(x => x.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
-            Property(x => x.Name).IsRequired().HasMaxLength(50).IsUnicode(true)
-                .HasColumnAnnotation(IndexAnnotation.AnnotationName,
-                    new IndexAnnotation(new IndexAttribute("UQ_Roles_Name") { IsUnique = true }));
-            Property(x => x.Description).IsOptional().HasMaxLength(200).IsUnicode(true);
+            builder.ToTable("Roles", "dbo");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
+            builder.Property(x => x.Name).IsRequired().HasMaxLength(50).IsUnicode(true);
+            builder.HasIndex(x => x.Name).IsUnique().HasDatabaseName("UQ_Roles_Name");
+            builder.Property(x => x.Description).IsRequired(false).HasMaxLength(200).IsUnicode(true);
         }
     }
 
-    public class PermissionConfiguration : EntityTypeConfiguration<Permission>
+    public class PermissionConfiguration : IEntityTypeConfiguration<Permission>
     {
-        public PermissionConfiguration()
+        public void Configure(EntityTypeBuilder<Permission> builder)
         {
-            ToTable("Permissions", "dbo");
-            HasKey(x => x.Id);
-            Property(x => x.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
-            Property(x => x.Code).IsRequired().HasMaxLength(100).IsUnicode(false)
-                .HasColumnAnnotation(IndexAnnotation.AnnotationName,
-                    new IndexAnnotation(new IndexAttribute("UQ_Permissions_Code") { IsUnique = true }));
-            Property(x => x.Description).IsOptional().HasMaxLength(200).IsUnicode(true);
+            builder.ToTable("Permissions", "dbo");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
+            builder.Property(x => x.Code).IsRequired().HasMaxLength(100).IsUnicode(false);
+            builder.HasIndex(x => x.Code).IsUnique().HasDatabaseName("UQ_Permissions_Code");
+            builder.Property(x => x.Description).IsRequired(false).HasMaxLength(200).IsUnicode(true);
         }
     }
 
-    public class RolePermissionConfiguration : EntityTypeConfiguration<RolePermission>
+    public class RolePermissionConfiguration : IEntityTypeConfiguration<RolePermission>
     {
-        public RolePermissionConfiguration()
+        public void Configure(EntityTypeBuilder<RolePermission> builder)
         {
-            ToTable("RolePermissions", "dbo");
-            HasKey(x => new { x.RoleId, x.PermissionId });
+            builder.ToTable("RolePermissions", "dbo");
+            builder.HasKey(x => new { x.RoleId, x.PermissionId });
 
-            HasRequired(x => x.Role)
+            builder.HasOne(x => x.Role)
                 .WithMany(r => r.RolePermissions)
                 .HasForeignKey(x => x.RoleId)
-                .WillCascadeOnDelete(true);
+                .OnDelete(DeleteBehavior.Cascade);
 
-            HasRequired(x => x.Permission)
+            builder.HasOne(x => x.Permission)
                 .WithMany(p => p.RolePermissions)
                 .HasForeignKey(x => x.PermissionId)
-                .WillCascadeOnDelete(true);
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 
-    public class UserRoleConfiguration : EntityTypeConfiguration<UserRole>
+    public class UserRoleConfiguration : IEntityTypeConfiguration<UserRole>
     {
-        public UserRoleConfiguration()
+        public void Configure(EntityTypeBuilder<UserRole> builder)
         {
-            ToTable("UserRoles", "dbo");
-            HasKey(x => new { x.TaiKhoanId, x.RoleId });
+            builder.ToTable("UserRoles", "dbo");
+            builder.HasKey(x => new { x.TaiKhoanId, x.RoleId });
 
-            HasRequired(x => x.TaiKhoan)
+            builder.HasOne(x => x.TaiKhoan)
                 .WithMany(t => t.UserRoles)
                 .HasForeignKey(x => x.TaiKhoanId)
-                .WillCascadeOnDelete(true);
+                .OnDelete(DeleteBehavior.Cascade);
 
-            HasRequired(x => x.Role)
+            builder.HasOne(x => x.Role)
                 .WithMany(r => r.UserRoles)
                 .HasForeignKey(x => x.RoleId)
-                .WillCascadeOnDelete(true);
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

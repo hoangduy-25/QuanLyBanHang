@@ -1,40 +1,40 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.ModelConfiguration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuanLyBanHang.Models.Entities;
 
 namespace QuanLyBanHang.Data.Configurations
 {
-    public class DanhGiaConfiguration : EntityTypeConfiguration<DanhGia>
+    public class DanhGiaConfiguration : IEntityTypeConfiguration<DanhGia>
     {
-        public DanhGiaConfiguration()
+        public void Configure(EntityTypeBuilder<DanhGia> builder)
         {
-            ToTable("DanhGia", "dbo");
-            HasKey(x => x.Id);
-            Property(x => x.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
+            builder.ToTable("DanhGia", "dbo");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-            Property(x => x.SoSao).IsRequired();
-            Property(x => x.NoiDung).IsRequired().HasMaxLength(2000).IsUnicode(true);
-            Property(x => x.HinhAnh).IsOptional().HasMaxLength(500).IsUnicode(true);
-            Property(x => x.DaChinhSua).IsRequired();
-            Property(x => x.NgayTao).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
-            Property(x => x.NgayCapNhat).IsOptional().HasColumnType("datetimeoffset").HasPrecision(0);
-            Property(x => x.LyDoXoa).IsOptional().HasMaxLength(500).IsUnicode(true);
-            Property(x => x.IsDeleted).IsRequired();
+            builder.Property(x => x.SoSao).IsRequired();
+            builder.Property(x => x.NoiDung).IsRequired().HasMaxLength(2000).IsUnicode(true);
+            builder.Property(x => x.HinhAnh).IsRequired(false).HasMaxLength(500).IsUnicode(true);
+            builder.Property(x => x.DaChinhSua).IsRequired();
+            builder.Property(x => x.NgayTao).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
+            builder.Property(x => x.NgayCapNhat).IsRequired(false).HasColumnType("datetimeoffset").HasPrecision(0);
+            builder.Property(x => x.LyDoXoa).IsRequired(false).HasMaxLength(500).IsUnicode(true);
+            builder.Property(x => x.IsDeleted).IsRequired();
 
-            HasRequired(x => x.TaiKhoan)
+            builder.HasOne(x => x.TaiKhoan)
                 .WithMany(t => t.DanhGias)
                 .HasForeignKey(x => x.TaiKhoanId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
-            HasRequired(x => x.SanPham)
+            builder.HasOne(x => x.SanPham)
                 .WithMany(s => s.DanhGias)
                 .HasForeignKey(x => x.SanPhamId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
-            HasRequired(x => x.DonHang)
+            builder.HasOne(x => x.DonHang)
                 .WithMany(d => d.DanhGias)
                 .HasForeignKey(x => x.DonHangId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

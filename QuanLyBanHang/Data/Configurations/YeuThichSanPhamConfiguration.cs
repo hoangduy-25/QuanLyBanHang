@@ -1,26 +1,27 @@
-﻿using System.Data.Entity.ModelConfiguration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuanLyBanHang.Models.Entities;
 
 namespace QuanLyBanHang.Data.Configurations
 {
-    public class YeuThichSanPhamConfiguration : EntityTypeConfiguration<YeuThichSanPham>
+    public class YeuThichSanPhamConfiguration : IEntityTypeConfiguration<YeuThichSanPham>
     {
-        public YeuThichSanPhamConfiguration()
+        public void Configure(EntityTypeBuilder<YeuThichSanPham> builder)
         {
-            ToTable("YeuThichSanPham", "dbo");
-            HasKey(x => new { x.TaiKhoanId, x.SanPhamId });
+            builder.ToTable("YeuThichSanPham", "dbo");
+            builder.HasKey(x => new { x.TaiKhoanId, x.SanPhamId });
 
-            Property(x => x.NgayTao).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
+            builder.Property(x => x.NgayTao).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
 
-            HasRequired(x => x.TaiKhoan)
+            builder.HasOne(x => x.TaiKhoan)
                 .WithMany(t => t.YeuThichSanPhams)
                 .HasForeignKey(x => x.TaiKhoanId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
-            HasRequired(x => x.SanPham)
+            builder.HasOne(x => x.SanPham)
                 .WithMany(s => s.YeuThichSanPhams)
                 .HasForeignKey(x => x.SanPhamId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

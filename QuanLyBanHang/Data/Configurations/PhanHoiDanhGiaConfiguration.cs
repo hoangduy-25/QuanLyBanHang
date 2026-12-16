@@ -1,35 +1,33 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.Infrastructure.Annotations;
-using System.Data.Entity.ModelConfiguration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuanLyBanHang.Models.Entities;
 
 namespace QuanLyBanHang.Data.Configurations
 {
-    public class PhanHoiDanhGiaConfiguration : EntityTypeConfiguration<PhanHoiDanhGia>
+    public class PhanHoiDanhGiaConfiguration : IEntityTypeConfiguration<PhanHoiDanhGia>
     {
-        public PhanHoiDanhGiaConfiguration()
+        public void Configure(EntityTypeBuilder<PhanHoiDanhGia> builder)
         {
-            ToTable("PhanHoiDanhGia", "dbo");
-            HasKey(x => x.Id);
-            Property(x => x.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
+            builder.ToTable("PhanHoiDanhGia", "dbo");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-            Property(x => x.DanhGiaId).IsRequired()
-                .HasColumnAnnotation(IndexAnnotation.AnnotationName,
-                    new IndexAnnotation(new IndexAttribute("UQ_PhanHoiDanhGia_DanhGia") { IsUnique = true }));
-            Property(x => x.NoiDung).IsRequired().HasMaxLength(2000).IsUnicode(true);
-            Property(x => x.IsDeleted).IsRequired();
-            Property(x => x.NgayTao).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
-            Property(x => x.NgayCapNhat).IsOptional().HasColumnType("datetimeoffset").HasPrecision(0);
+            builder.Property(x => x.DanhGiaId).IsRequired();
+            builder.HasIndex(x => x.DanhGiaId).IsUnique().HasDatabaseName("UQ_PhanHoiDanhGia_DanhGia");
+            builder.Property(x => x.NoiDung).IsRequired().HasMaxLength(2000).IsUnicode(true);
+            builder.Property(x => x.IsDeleted).IsRequired();
+            builder.Property(x => x.NgayTao).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
+            builder.Property(x => x.NgayCapNhat).IsRequired(false).HasColumnType("datetimeoffset").HasPrecision(0);
 
-            HasRequired(x => x.DanhGia)
+            builder.HasOne(x => x.DanhGia)
                 .WithMany(dg => dg.PhanHoiDanhGias)
                 .HasForeignKey(x => x.DanhGiaId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
-            HasRequired(x => x.TaiKhoan)
+            builder.HasOne(x => x.TaiKhoan)
                 .WithMany(t => t.PhanHoiDanhGias)
                 .HasForeignKey(x => x.TaiKhoanId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

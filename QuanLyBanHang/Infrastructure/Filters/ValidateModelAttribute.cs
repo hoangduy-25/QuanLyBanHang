@@ -1,8 +1,7 @@
 ﻿using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Web.Http.Controllers;
-using System.Web.Http.Filters;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using QuanLyBanHang.Models.DTOs.Common;
 
 namespace QuanLyBanHang.Infrastructure.Filters
@@ -12,20 +11,21 @@ namespace QuanLyBanHang.Infrastructure.Filters
     /// </summary>
     public class ValidateModelAttribute : ActionFilterAttribute
     {
-        public override void OnActionExecuting(HttpActionContext actionContext)
+        public override void OnActionExecuting(ActionExecutingContext context)
         {
-            if (actionContext.ModelState != null && !actionContext.ModelState.IsValid)
+            if (context.ModelState != null && !context.ModelState.IsValid)
             {
-                var errors = actionContext.ModelState
-                    .Where(kv => kv.Value.Errors.Count > 0)
+                var errors = context.ModelState
+                    .Where(kv => kv.Value != null && kv.Value.Errors.Count > 0)
                     .ToDictionary(
                         kv => kv.Key,
                         kv => kv.Value.Errors.Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "Dữ liệu không hợp lệ." : e.ErrorMessage).ToArray()
                     );
 
-                actionContext.Response = actionContext.Request.CreateResponse(
-                    HttpStatusCode.BadRequest,
-                    ApiResponse<object>.Fail("Dữ liệu đầu vào không hợp lệ.", errors));
+                context.Result = new JsonResult(ApiResponse<object>.Fail("Dữ liệu đầu vào không hợp lệ.", errors))
+                {
+                    StatusCode = StatusCodes.Status400BadRequest
+                };
             }
         }
     }

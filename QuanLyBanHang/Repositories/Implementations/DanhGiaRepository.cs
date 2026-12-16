@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
 using QuanLyBanHang.Data;
@@ -19,7 +19,7 @@ namespace QuanLyBanHang.Repositories.Implementations
             var q = DbSet.AsNoTracking()
                 .Include(dg => dg.TaiKhoan)
                 .Include(dg => dg.SanPham)
-                .Include(dg => dg.PhanHoiDanhGias.Select(ph => ph.TaiKhoan))
+                .Include(dg => dg.PhanHoiDanhGias).ThenInclude(ph => ph.TaiKhoan)
                 .Include(dg => dg.ThichDanhGias)
                 .Where(dg => !dg.IsDeleted);
 
@@ -76,7 +76,7 @@ namespace QuanLyBanHang.Repositories.Implementations
             return DbSet
                 .Include(dg => dg.TaiKhoan)
                 .Include(dg => dg.SanPham)
-                .Include(dg => dg.PhanHoiDanhGias.Select(ph => ph.TaiKhoan))
+                .Include(dg => dg.PhanHoiDanhGias).ThenInclude(ph => ph.TaiKhoan)
                 .Include(dg => dg.ThichDanhGias)
                 .FirstOrDefaultAsync(dg => dg.Id == id && !dg.IsDeleted);
         }

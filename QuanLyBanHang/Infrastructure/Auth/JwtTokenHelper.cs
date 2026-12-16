@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -9,16 +8,24 @@ using Newtonsoft.Json;
 namespace QuanLyBanHang.Infrastructure.Auth
 {
     /// <summary>
-    /// Tạo và xác thực JWT HS256 thuần .NET Framework 4.7.2 + Newtonsoft.Json.
-    /// Đọc khóa bí mật từ Web.config (appSettings["JwtSecret"]).
+    /// Tạo và xác thực JWT HS256 thuần .NET 8 + Newtonsoft.Json.
+    /// Đọc khóa bí mật từ cấu hình ứng dụng (appsettings.json / biến môi trường JwtSecret).
     /// </summary>
     public static class JwtTokenHelper
     {
+        private static string _configuredSecret;
+
+        public static void Configure(string secretKey)
+        {
+            if (!string.IsNullOrWhiteSpace(secretKey))
+                _configuredSecret = secretKey.Trim();
+        }
+
         private static string SecretKey
         {
             get
             {
-                var key = ConfigurationManager.AppSettings["JwtSecret"];
+                var key = _configuredSecret ?? Environment.GetEnvironmentVariable("JwtSecret");
                 return string.IsNullOrWhiteSpace(key)
                     ? "QuanLyBanHang_Default_Jwt_Secret_Key_2026_ChangeInProduction!"
                     : key;

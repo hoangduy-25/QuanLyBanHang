@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
 using QuanLyBanHang.Data;
@@ -68,8 +68,8 @@ namespace QuanLyBanHang.Repositories.Implementations
             return DbSet
                 .Include(d => d.TaiKhoan)
                 .Include(d => d.MaGiamGia)
-                .Include(d => d.ChiTietDonHangs.Select(ct => ct.SanPham))
-                .Include(d => d.LichSuDonHangs.Select(ls => ls.TaiKhoan))
+                .Include(d => d.ChiTietDonHangs).ThenInclude(ct => ct.SanPham)
+                .Include(d => d.LichSuDonHangs).ThenInclude(ls => ls.TaiKhoan)
                 .FirstOrDefaultAsync(d => d.Id == id);
         }
 
@@ -77,7 +77,7 @@ namespace QuanLyBanHang.Repositories.Implementations
         {
             var normalized = (maDon ?? string.Empty).Trim().ToLower();
             return DbSet
-                .Include(d => d.LichSuDonHangs.Select(ls => ls.TaiKhoan))
+                .Include(d => d.LichSuDonHangs).ThenInclude(ls => ls.TaiKhoan)
                 .FirstOrDefaultAsync(d => d.MaDon.ToLower() == normalized);
         }
 

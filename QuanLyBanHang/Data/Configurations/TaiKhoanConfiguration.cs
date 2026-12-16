@@ -1,40 +1,39 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.Infrastructure.Annotations;
-using System.Data.Entity.ModelConfiguration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuanLyBanHang.Models.Entities;
 
 namespace QuanLyBanHang.Data.Configurations
 {
-    public class TaiKhoanConfiguration : EntityTypeConfiguration<TaiKhoan>
+    public class TaiKhoanConfiguration : IEntityTypeConfiguration<TaiKhoan>
     {
-        public TaiKhoanConfiguration()
+        public void Configure(EntityTypeBuilder<TaiKhoan> builder)
         {
-            ToTable("TaiKhoan", "dbo");
-            HasKey(x => x.Id);
-            Property(x => x.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
+            builder.ToTable("TaiKhoan", "dbo");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-            Property(x => x.HoTen).IsRequired().HasMaxLength(100).IsUnicode(true);
-            Property(x => x.Email).IsRequired().HasMaxLength(254).IsUnicode(false)
-                .HasColumnAnnotation(IndexAnnotation.AnnotationName,
-                    new IndexAnnotation(new IndexAttribute("UQ_TaiKhoan_Email") { IsUnique = true }));
-            Property(x => x.SoDienThoai).IsRequired().HasMaxLength(20).IsUnicode(false)
-                .HasColumnAnnotation(IndexAnnotation.AnnotationName,
-                    new IndexAnnotation(new IndexAttribute("UQ_TaiKhoan_SoDienThoai") { IsUnique = true }));
-            Property(x => x.MatKhauHash).IsRequired().HasMaxLength(255).IsUnicode(true);
-            Property(x => x.VaiTro).IsRequired().HasMaxLength(20).IsUnicode(false);
-            Property(x => x.TrangThai).IsRequired().HasMaxLength(20).IsUnicode(false);
-            Property(x => x.NgaySinh).IsOptional().HasColumnType("date");
-            Property(x => x.GioiTinh).IsOptional().HasMaxLength(10).IsUnicode(true);
-            Property(x => x.AnhDaiDien).IsOptional().HasMaxLength(500).IsUnicode(true);
-            Property(x => x.CauHoiBaoMat).IsOptional().HasMaxLength(255).IsUnicode(true);
-            Property(x => x.CauTraLoiHash).IsOptional().HasMaxLength(255).IsUnicode(true);
-            Property(x => x.LyDoKhoa).IsOptional().HasMaxLength(500).IsUnicode(true);
-            Property(x => x.SoLanDangNhapSai).IsRequired();
-            Property(x => x.KhoaTamDen).IsOptional().HasColumnType("datetimeoffset").HasPrecision(0);
-            Property(x => x.SoLanSaiBaoMat).IsRequired();
-            Property(x => x.KhoaBaoMatDen).IsOptional().HasColumnType("datetimeoffset").HasPrecision(0);
-            Property(x => x.TokenVersion).IsRequired();
-            Property(x => x.NgayTao).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
+            builder.Property(x => x.HoTen).IsRequired().HasMaxLength(100).IsUnicode(true);
+            builder.Property(x => x.Email).IsRequired().HasMaxLength(254).IsUnicode(false);
+            builder.HasIndex(x => x.Email).IsUnique().HasDatabaseName("UQ_TaiKhoan_Email");
+
+            builder.Property(x => x.SoDienThoai).IsRequired().HasMaxLength(20).IsUnicode(false);
+            builder.HasIndex(x => x.SoDienThoai).IsUnique().HasDatabaseName("UQ_TaiKhoan_SoDienThoai");
+
+            builder.Property(x => x.MatKhauHash).IsRequired().HasMaxLength(255).IsUnicode(true);
+            builder.Property(x => x.VaiTro).IsRequired().HasMaxLength(20).IsUnicode(false);
+            builder.Property(x => x.TrangThai).IsRequired().HasMaxLength(20).IsUnicode(false);
+            builder.Property(x => x.NgaySinh).IsRequired(false).HasColumnType("date");
+            builder.Property(x => x.GioiTinh).IsRequired(false).HasMaxLength(10).IsUnicode(true);
+            builder.Property(x => x.AnhDaiDien).IsRequired(false).HasMaxLength(500).IsUnicode(true);
+            builder.Property(x => x.CauHoiBaoMat).IsRequired(false).HasMaxLength(255).IsUnicode(true);
+            builder.Property(x => x.CauTraLoiHash).IsRequired(false).HasMaxLength(255).IsUnicode(true);
+            builder.Property(x => x.LyDoKhoa).IsRequired(false).HasMaxLength(500).IsUnicode(true);
+            builder.Property(x => x.SoLanDangNhapSai).IsRequired();
+            builder.Property(x => x.KhoaTamDen).IsRequired(false).HasColumnType("datetimeoffset").HasPrecision(0);
+            builder.Property(x => x.SoLanSaiBaoMat).IsRequired();
+            builder.Property(x => x.KhoaBaoMatDen).IsRequired(false).HasColumnType("datetimeoffset").HasPrecision(0);
+            builder.Property(x => x.TokenVersion).IsRequired();
+            builder.Property(x => x.NgayTao).IsRequired().HasColumnType("datetimeoffset").HasPrecision(0);
         }
     }
 }

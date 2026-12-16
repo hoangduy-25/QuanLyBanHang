@@ -1,15 +1,16 @@
-﻿using QuanLyBanHang.Data;
+﻿using System;
+using System.Linq;
+using System.Net.Http.Headers;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.DependencyInjection;
+using QuanLyBanHang.Data;
 using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Models.DTOs.Common;
 using QuanLyBanHang.Models.DTOs.Rbac;
 using QuanLyBanHang.Services.Implementations;
-using System;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Security.Claims;
-using System.Web.Http.Controllers;
-using System.Web.Http.Filters;
 
 namespace QuanLyBanHang.Infrastructure.Filters
 {
@@ -18,7 +19,7 @@ namespace QuanLyBanHang.Infrastructure.Filters
     /// Đặt Optional = true cho các API công khai nhưng có hành vi khác nhau nếu người dùng đã đăng nhập.
     /// </summary>
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = false)]
-    public class JwtAuthorizeAttribute : AuthorizationFilterAttribute
+    public class JwtAuthorizeAttribute : Attribute, IAuthorizationFilter
     {
         internal sealed class AuthUserState
         {
@@ -35,12 +36,16 @@ namespace QuanLyBanHang.Infrastructure.Filters
         public string Permission { get; set; }
         public bool Optional { get; set; }
 
-        public override void OnAuthorization(HttpActionContext actionContext)
+        public void OnAuthorization(AuthorizationFilterContext context)
         {
-            var authHeader = actionContext.Request.Headers.Authorization;
-            string token = (authHeader != null && string.Equals(authHeader.Scheme, "Bearer", StringComparison.OrdinalIgnoreCase))
-                ? authHeader.Parameter
-                : null;
+            string token = null;
+            var authHeaderRaw = context.HttpContext.Request.Headers["Authorization"].FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(authHeaderRaw)
+                && AuthenticationHeaderValue.TryParse(authHeaderRaw, out var authHeader)
+                && string.Equals(authHeader.Scheme, "Bearer", StringComparison.OrdinalIgnoreCase))
+            {
+                token = authHeader.Parameter;
+            }
 
             var principal = JwtTokenHelper.ValidateToken(token);
             int? authenticatedUserId = null;
@@ -62,7 +67,8 @@ namespace QuanLyBanHang.Infrastructure.Filters
                     }
                     else
                     {
-                        using (var db = new QuanLyBanHangDbContext())
+                        var db = context.HttpContext.RequestServices.GetService<QuanLyBanHangDbContext>();
+                        if (db != null)
                         {
                             userState = db.TaiKhoans
                                 .Where(t => t.Id == userId)
@@ -74,6 +80,22 @@ namespace QuanLyBanHang.Infrastructure.Filters
                                     VaiTro = t.VaiTro
                                 })
                                 .FirstOrDefault();
+                        }
+                        else
+                        {
+                            using (var fallbackDb = new QuanLyBanHangDbContext())
+                            {
+                                userState = fallbackDb.TaiKhoans
+                                    .Where(t => t.Id == userId)
+                                    .Select(t => new AuthUserState
+                                    {
+                                        TrangThai = t.TrangThai,
+                                        MatKhauHash = t.MatKhauHash,
+                                        TokenVersion = t.TokenVersion,
+                                        VaiTro = t.VaiTro
+                                    })
+                                    .FirstOrDefault();
+                            }
                         }
                     }
 
@@ -97,7 +119,7 @@ namespace QuanLyBanHang.Infrastructure.Filters
 
             if (principal != null)
             {
-                actionContext.RequestContext.Principal = principal;
+                context.HttpContext.User = principal;
             }
 
             if (Optional)
@@ -105,9 +127,10 @@ namespace QuanLyBanHang.Infrastructure.Filters
 
             if (principal == null)
             {
-                actionContext.Response = actionContext.Request.CreateResponse(
-                    HttpStatusCode.Unauthorized,
-                    ApiResponse<object>.Fail("Vui lòng đăng nhập để tiếp tục."));
+                context.Result = new JsonResult(ApiResponse<object>.Fail("Vui lòng đăng nhập để tiếp tục."))
+                {
+                    StatusCode = StatusCodes.Status401Unauthorized
+                };
                 return;
             }
 
@@ -121,7 +144,9 @@ namespace QuanLyBanHang.Infrastructure.Filters
                 }
                 else if (authenticatedUserId.HasValue)
                 {
-                    access = new RbacAuthorizationService().GetUserAccess(authenticatedUserId.Value, fallbackRole);
+                    var rbacService = context.HttpContext.RequestServices.GetService<RbacAuthorizationService>()
+                        ?? new RbacAuthorizationService(context.HttpContext.RequestServices.GetService<QuanLyBanHangDbContext>());
+                    access = rbacService.GetUserAccess(authenticatedUserId.Value, fallbackRole);
                 }
                 else
                 {
@@ -142,9 +167,11 @@ namespace QuanLyBanHang.Infrastructure.Filters
 
                 if (!hasPermission)
                 {
-                    actionContext.Response = actionContext.Request.CreateResponse(
-                        HttpStatusCode.Forbidden,
-                        ApiResponse<object>.Fail(string.Format("Bạn không có quyền '{0}' để thực hiện chức năng này.", required)));
+                    context.Result = new JsonResult(
+                        ApiResponse<object>.Fail(string.Format("Bạn không có quyền '{0}' để thực hiện chức năng này.", required)))
+                    {
+                        StatusCode = StatusCodes.Status403Forbidden
+                    };
                     return;
                 }
             }
@@ -158,9 +185,10 @@ namespace QuanLyBanHang.Infrastructure.Filters
 
                 if (!allowedRoles.Any(r => principal.IsInRole(r)))
                 {
-                    actionContext.Response = actionContext.Request.CreateResponse(
-                        HttpStatusCode.Forbidden,
-                        ApiResponse<object>.Fail("Bạn không có quyền thực hiện chức năng này."));
+                    context.Result = new JsonResult(ApiResponse<object>.Fail("Bạn không có quyền truy cập chức năng này."))
+                    {
+                        StatusCode = StatusCodes.Status403Forbidden
+                    };
                 }
             }
         }

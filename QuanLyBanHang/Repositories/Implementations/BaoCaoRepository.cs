@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,10 +20,10 @@ namespace QuanLyBanHang.Repositories.Implementations
             _context = context;
         }
 
-        // UC-58: Gọi trực tiếp Table-Valued Function dbo.fn_BaoCaoTongQuan
+        // UC-58: Gọi trực tiếp Table-Valued Function dbo.fn_BaoCaoTongQuan (hoặc LINQ trên PostgreSQL)
         public BaoCaoTongQuanDTO GetBaoCaoTongQuan(DateTimeOffset? tuNgay, DateTimeOffset? denNgay)
         {
-            return _context.LayBaoCaoTongQuan<BaoCaoTongQuanDTO>(tuNgay, denNgay) ?? new BaoCaoTongQuanDTO();
+            return _context.LayBaoCaoTongQuan(tuNgay, denNgay) ?? new BaoCaoTongQuanDTO();
         }
 
         // UC-59: Tổng hợp doanh thu đơn Hoàn thành theo ngày / tuần / tháng / năm

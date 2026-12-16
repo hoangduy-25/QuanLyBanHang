@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "QuanLyBanHang": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:58586;http://localhost:58587"
+    }
+  }
+}

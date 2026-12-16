@@ -1,46 +1,44 @@
-﻿using System;
-using System.Threading.Tasks;
-using System.Web.Http;
+﻿using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using QuanLyBanHang.Infrastructure.Auth;
 using QuanLyBanHang.Infrastructure.Filters;
 using QuanLyBanHang.Models.DTOs.Kho;
-using QuanLyBanHang.Services.Implementations;
 using QuanLyBanHang.Services.Interfaces;
 
 namespace QuanLyBanHang.Controllers.Api
 {
-    [RoutePrefix("api/kho")]
+    [Route("api/kho")]
     public class KhoController : BaseApiController
     {
         private readonly IKhoService _service;
 
-        public KhoController()
+        public KhoController(IKhoService service)
         {
-            _service = new KhoService(UnitOfWork);
+            _service = service;
         }
 
         // UC-24: GET /api/kho
-        [HttpGet, Route("")]
+        [HttpGet("")]
         [JwtAuthorize(Permission = Permissions.InventoryView)]
-        public async Task<IHttpActionResult> XemTonKho([FromUri] TonKhoFilterQuery query)
+        public async Task<IActionResult> XemTonKho([FromQuery] TonKhoFilterQuery query)
         {
             var res = await _service.XemTonKhoAsync(query);
             return OkApi(res);
         }
 
         // UC-25: POST /api/kho/nhap-tang
-        [HttpPost, Route("nhap-tang")]
+        [HttpPost("nhap-tang")]
         [JwtAuthorize(Permission = Permissions.InventoryImport)]
-        public async Task<IHttpActionResult> NhapTang([FromBody] NhapTangKhoRequest request)
+        public async Task<IActionResult> NhapTang([FromBody] NhapTangKhoRequest request)
         {
             var res = await _service.NhapTangAsync(CurrentUserId.Value, request);
             return OkApi(res, "Nhập hàng tăng tồn kho thành công.");
         }
 
         // UC-26: POST /api/kho/dieu-chinh-giam
-        [HttpPost, Route("dieu-chinh-giam")]
+        [HttpPost("dieu-chinh-giam")]
         [JwtAuthorize(Permission = Permissions.InventoryAdjust)]
-        public async Task<IHttpActionResult> DieuChinhGiam([FromBody] DieuChinhGiamKhoRequest request)
+        public async Task<IActionResult> DieuChinhGiam([FromBody] DieuChinhGiamKhoRequest request)
         {
             var res = await _service.DieuChinhGiamAsync(CurrentUserId.Value, request);
             var msg = "Điều chỉnh giảm tồn kho thành công.";
@@ -52,18 +50,18 @@ namespace QuanLyBanHang.Controllers.Api
         }
 
         // UC-27: PATCH /api/kho/{id}/nguong-toi-thieu
-        [HttpPatch, Route("{id:int}/nguong-toi-thieu")]
+        [HttpPatch("{id:int}/nguong-toi-thieu")]
         [JwtAuthorize(Permission = Permissions.InventoryThreshold)]
-        public async Task<IHttpActionResult> DatNguongToiThieu(int id, [FromBody] DatNguongToiThieuRequest request)
+        public async Task<IActionResult> DatNguongToiThieu(int id, [FromBody] DatNguongToiThieuRequest request)
         {
             var res = await _service.DatNguongToiThieuAsync(id, request);
             return OkApi(res, "Cập nhật ngưỡng tồn kho tối thiểu thành công.");
         }
 
         // UC-28: GET /api/kho/lich-su
-        [HttpGet, Route("lich-su")]
+        [HttpGet("lich-su")]
         [JwtAuthorize(Permission = Permissions.InventoryHistory)]
-        public async Task<IHttpActionResult> XemLichSu([FromUri] BienDongKhoFilterQuery query)
+        public async Task<IActionResult> XemLichSu([FromQuery] BienDongKhoFilterQuery query)
         {
             var res = await _service.XemLichSuAsync(query);
             return OkApi(res);
