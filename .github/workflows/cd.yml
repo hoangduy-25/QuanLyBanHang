@@ -213,18 +213,17 @@ jobs:
     needs: [ci-frontend-verify, ci-backend-verify]
     if: ${{ vars.ENABLE_RENDER_DEPLOY == 'true' }}
     runs-on: ubuntu-latest
+    env:
+      RENDER_BACKEND_DEPLOY_HOOK_URL: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK_URL }}
+      RENDER_FRONTEND_DEPLOY_HOOK_URL: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK_URL }}
     steps:
       - name: Trigger Render Backend Deploy Hook
-        if: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK_URL != '' }}
-        env:
-          HOOK_URL: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK_URL }}
-        run: curl --fail --show-error --silent -X POST "$HOOK_URL"
+        if: ${{ env.RENDER_BACKEND_DEPLOY_HOOK_URL != '' }}
+        run: curl --fail --show-error --silent -X POST "$RENDER_BACKEND_DEPLOY_HOOK_URL"
 
       - name: Trigger Render Frontend Deploy Hook
-        if: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK_URL != '' }}
-        env:
-          HOOK_URL: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK_URL }}
-        run: curl --fail --show-error --silent -X POST "$HOOK_URL"
+        if: ${{ env.RENDER_FRONTEND_DEPLOY_HOOK_URL != '' }}
+        run: curl --fail --show-error --silent -X POST "$RENDER_FRONTEND_DEPLOY_HOOK_URL"
 
   deploy-server-ssh:
     name: Deploy to Server via SSH (Optional)
