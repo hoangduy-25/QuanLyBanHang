@@ -1,0 +1,12 @@
+name: Production - Render
+values:
+  - key: baseUrl
+    value: ''
+  - key: token_kh
+    value: ''
+  - key: token_nv
+    value: ''
+  - key: token_ql
+    value: ''
+  - key: createdDiaChiId
+    value: ''

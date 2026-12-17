@@ -6,7 +6,7 @@ workspace:
 
 cloudResources:
   collections:
-    ../postman/collections/QuanLyBanHang API Test Collection: 28da6491-3bd2-4749-97f7-9e4c7522f5b6
+    ../postman/collections/QuanLyBanHang API Test Collection: 6e470d14-1411-4f0f-a563-a9e9a7ed88b9
 
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:

@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 namespace QuanLyBanHang.Services.Helpers
 {
     /// <summary>
-    /// Băm và xác minh mật khẩu / câu trả lời bảo mật bằng PBKDF2-HMACSHA256 (.NET Framework 4.7.2 native).
+    /// Băm và xác minh mật khẩu / câu trả lời bảo mật bằng PBKDF2-HMACSHA256 (.NET 8 native).
     /// </summary>
     public static class PasswordHasher
     {

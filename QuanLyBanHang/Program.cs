@@ -83,7 +83,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 // CORS cho Frontend (Vercel / Render / Vite dev server)
 var allowedOriginsRaw = Environment.GetEnvironmentVariable("AllowedCorsOrigins")
     ?? builder.Configuration["AllowedCorsOrigins"]
-    ?? "http://localhost:5173,http://127.0.0.1:5173,https://localhost:44329,http://localhost:8080";
+    ?? "http://localhost:5173,http://127.0.0.1:5173,https://localhost:58586,http://localhost:58587,http://localhost:8080";
 var allowedOrigins = new HashSet<string>(
     allowedOriginsRaw.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
         .Select(o => o.Trim().TrimEnd('/')),
