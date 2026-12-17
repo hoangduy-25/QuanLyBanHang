@@ -1,7 +1,7 @@
-name: QuanLyBanHang - Local (IIS Express)
+name: QuanLyBanHang - Local (.NET 8 Kestrel)
 values:
   - key: baseUrl
-    value: 'https://localhost:44329'
+    value: 'https://localhost:58586'
   - key: token_kh
     value: ''
   - key: token_nv

@@ -7,7 +7,7 @@ namespace QuanLyBanHang.Models.Entities
 {
     /// <summary>
     /// Bảng dbo.TaiKhoan (16 cột) - UC-01 đến UC-10.
-    /// Lưu ý: NgaySinh sử dụng DateTime? thay cho DateOnly? để tương thích .NET Framework 4.7.2.
+    /// Lưu ý: NgaySinh sử dụng DateTime? để tương thích đa CSDL (SQL Server & PostgreSQL) trên .NET 8 / EF Core 8.
     /// Các cột enum (VaiTro, TrangThai, GioiTinh) lưu chuỗi varchar/nvarchar trong SQL Server
     /// nên thuộc tính ánh xạ trực tiếp là string để LINQ to Entities dịch thẳng sang SQL.
     /// </summary>
